@@ -1,0 +1,472 @@
+{
+ "2026-12-07": {
+  "fetchedAt": "2026-12-10T15:20:55.906Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "공영2A",
+    "teacher": "홍재화"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "통과2B",
+    "teacher": "정율이"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "학교자율",
+    "teacher": "학교자율"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "통사2A",
+    "teacher": "김승환"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "국어2A",
+    "teacher": "김지환"
+   },
+   {
+    "period": 7,
+    "status": "lesson",
+    "subject": "국사2",
+    "teacher": "신인선"
+   }
+  ]
+ },
+ "2026-12-08": {
+  "fetchedAt": "2026-12-10T15:20:55.906Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "체육2",
+    "teacher": "한종윤"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "통사2C",
+    "teacher": "오재성"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "공영2A",
+    "teacher": "홍재화"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "국어2B",
+    "teacher": "이강복"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "국사2",
+    "teacher": "신인선"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 7,
+    "status": "lesson",
+    "subject": "통과2D",
+    "teacher": "고운해"
+   }
+  ]
+ },
+ "2026-12-09": {
+  "fetchedAt": "2026-12-10T15:20:55.906Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "공영2B",
+    "teacher": "김주현"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "통사2D",
+    "teacher": "오재성"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "통사2B",
+    "teacher": "권혜리"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "미창",
+    "teacher": "서용석"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "창체",
+    "teacher": "창체"
+   },
+   {
+    "period": 7,
+    "status": "lesson",
+    "subject": "창체",
+    "teacher": "창체"
+   }
+  ]
+ },
+ "2026-12-10": {
+  "fetchedAt": "2026-12-10T15:20:55.906Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "체육2",
+    "teacher": "한종윤"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "통과2A",
+    "teacher": "조은희"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "공영2B",
+    "teacher": "김주현"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "실험2",
+    "teacher": "권현자"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "국사2",
+    "teacher": "신인선"
+   },
+   {
+    "period": 7,
+    "status": "lesson",
+    "subject": "국어2A",
+    "teacher": "김지환"
+   }
+  ]
+ },
+ "2026-12-11": {
+  "fetchedAt": "2026-12-10T15:20:55.906Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "국어2B",
+    "teacher": "이강복"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "미창",
+    "teacher": "서용석"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "미창",
+    "teacher": "서용석"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "통과2C",
+    "teacher": "권현자"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "진로",
+    "teacher": "황지현"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "학교자율",
+    "teacher": "학교자율"
+   },
+   {
+    "period": 7,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   }
+  ]
+ },
+ "2026-12-14": {
+  "fetchedAt": "2026-12-10T15:20:57.915Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "공영2A",
+    "teacher": "홍재화"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "통과2B",
+    "teacher": "정율이"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "학교자율",
+    "teacher": "학교자율"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "통사2A",
+    "teacher": "김승환"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "국어2A",
+    "teacher": "김지환"
+   },
+   {
+    "period": 7,
+    "status": "lesson",
+    "subject": "국사2",
+    "teacher": "신인선"
+   }
+  ]
+ },
+ "2026-12-15": {
+  "fetchedAt": "2026-12-10T15:20:57.915Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "체육2",
+    "teacher": "한종윤"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "통사2C",
+    "teacher": "오재성"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "공영2A",
+    "teacher": "홍재화"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "국어2B",
+    "teacher": "이강복"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "국사2",
+    "teacher": "신인선"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 7,
+    "status": "lesson",
+    "subject": "통과2D",
+    "teacher": "고운해"
+   }
+  ]
+ },
+ "2026-12-16": {
+  "fetchedAt": "2026-12-10T15:20:57.915Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "공영2B",
+    "teacher": "김주현"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "통사2B",
+    "teacher": "권혜리"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "실험2",
+    "teacher": "권현자"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "미창",
+    "teacher": "서용석"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "창체",
+    "teacher": "창체"
+   },
+   {
+    "period": 7,
+    "status": "lesson",
+    "subject": "창체",
+    "teacher": "창체"
+   }
+  ]
+ },
+ "2026-12-17": {
+  "fetchedAt": "2026-12-10T15:20:57.915Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "체육2",
+    "teacher": "한종윤"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "국사2",
+    "teacher": "신인선"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "공영2B",
+    "teacher": "김주현"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "통사2D",
+    "teacher": "오재성"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "통과2A",
+    "teacher": "조은희"
+   },
+   {
+    "period": 7,
+    "status": "lesson",
+    "subject": "국어2A",
+    "teacher": "김지환"
+   }
+  ]
+ },
+ "2026-12-18": {
+  "fetchedAt": "2026-12-10T15:20:57.915Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "국어2B",
+    "teacher": "이강복"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "미창",
+    "teacher": "서용석"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "미창",
+    "teacher": "서용석"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "통과2C",
+    "teacher": "권현자"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "진로",
+    "teacher": "황지현"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "학교자율",
+    "teacher": "학교자율"
+   },
+   {
+    "period": 7,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   }
+  ]
+ }
+}

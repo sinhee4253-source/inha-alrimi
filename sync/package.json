@@ -1,0 +1,22 @@
+{
+  "name": "inha-alrimi-weekly",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "인하부고 알리미 주간 시간표·학사일정 모듈 (Replit 이식용)",
+  "scripts": {
+    "start": "node server/index.js",
+    "start:fixture": "TIMETABLE_FIXTURE=1 node server/index.js",
+    "test": "node --test test/*.test.js",
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "dependencies": {
+    "cheerio": "1.2.0",
+    "https-proxy-agent": "^7.0.6",
+    "parse-comcigan": "1.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

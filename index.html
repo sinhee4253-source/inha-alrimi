@@ -27,6 +27,9 @@ main{max-width:600px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 12
 .hero h1{color:var(--on);margin:6px 0 4px}.hb{margin:0;font-size:13px;font-weight:700;opacity:.85}
 .hn{margin:0;font-size:15px;opacity:.95}.hn b{font-weight:700}
 .ver{border:1px solid color-mix(in srgb,var(--on) 40%,transparent);background:transparent;color:var(--on);border-radius:999px;font-size:12px;padding:4px 10px;min-height:28px}
+.hs{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;font-size:13px;opacity:.95}
+.rf{border:0;background:color-mix(in srgb,var(--on) 18%,transparent);color:var(--on);border-radius:999px;font-size:13px;font-weight:700;padding:6px 12px;min-height:32px}
+.rf:disabled{opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .chips span{background:color-mix(in srgb,var(--on) 14%,transparent);border-radius:12px;padding:6px 10px;font-size:12px;display:flex;align-items:baseline;gap:5px}
 .chips b{font-size:17px;font-variant-numeric:tabular-nums}.chips .hot{background:var(--yel);color:var(--yink)}
@@ -165,7 +168,11 @@ if(!window.claude){
     onSnapshot:(cb)=>{(subs[p]||=[]).push(cb);fire(false);return()=>{}},collection:c=>({doc:i=>doc(p+'/'+c+'/'+i),onSnapshot:()=>()=>{}})});
   const db={doc,collection:p=>({doc:i=>doc(p+'/'+i),onSnapshot:()=>()=>{}})};
   window.claude={use:async n=>n==='db'?db:null};
-  setInterval(()=>{if(document.visibilityState==='visible')fire(true)},5*60e3);
+  // 정직한 '마지막 확인': GitHub Actions의 최근 성공 실행 시각(공개 API, 비밀값 없음)
+  async function lastRun(){try{const r=await fetch('https://api.github.com/repos/sinhee4253-source/inha-alrimi/actions/workflows/refresh.yml/runs?status=success&per_page=1',{cache:'no-store'});if(!r.ok)return;const j=await r.json();const t=j.workflow_runs?.[0]?.updated_at;if(t)window.__lastCheck=t}catch{}}
+  window.__refresh=async()=>{const r=await fetch('data/official.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('fetch');await lastRun();await fire(true)};
+  lastRun().then(()=>fire(false));
+  setInterval(()=>{if(document.visibilityState==='visible')lastRun().then(()=>fire(true))},5*60e3);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fire(true)});
 }
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -194,8 +201,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const $=id=>document.getElementById(id);
 
 /* ===== 버전·새 소식 ===== */
-const APP_VERSION='1.4';
+const APP_VERSION='1.5';
 const NEWS=[
+  ['1.5','2026-12-11',['홈 위에 새로고침 버튼이 생겼어요','설치 앱은 학교 시간표를 10분마다 자동으로 확인해요 (전엔 하루 5번)','마지막으로 확인한 시각을 홈에서 바로 볼 수 있어요']],
   ['1.4','2026-12-10',['홈 화면 디자인을 새로 바꿨어요 (다음 수업, 요약 칩)','업데이트하면 이렇게 새로워진 점을 알려 줘요']],
   ['1.3','2026-12-10',['휴대폰에 설치하는 앱으로 공개했어요','급식을 오늘·내일·이번 주·다음 주로 볼 수 있어요']],
   ['1.2','2026-12-10',['급식, 2차시험 D-day와 과목별 공부 기록','수업 변경·과제 마감 알림 (지훈 님 Claude 대화로)']],
@@ -205,6 +213,12 @@ function newsHtml(all){const seen=lsGet('seenVersion');const si=NEWS.findIndex(n
   return`<div class="modal" role="dialog" aria-modal="true" aria-label="새로워진 점"><div class="sheet"><p class="eb">${all?'업데이트 내역':'업데이트됐어요'}</p><h2>${all?'지금까지 바뀐 점':`v${APP_VERSION} 새로워진 점`}</h2>
   ${list.map(([v,d,items])=>`<div class="nv"><b>v${v}</b><span>${esc(md(d))}</span><ul>${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
   <button class="btn pri" data-newsclose="1" style="width:100%;margin-top:14px">확인</button></div></div>`}
+async function doRefresh(){
+  if(S.refreshing)return;S.refreshing=true;render();
+  try{if(window.__refresh){await window.__refresh();setSync(`최신 자료를 다시 받았어요 · 자료 확인 ${kts(lastChk()||'')}. 학교 시간표는 10분마다 자동 확인해요.`)}
+    else{await new Promise(r=>setTimeout(r,400));setSync('이 화면은 저장된 최신 자료를 실시간으로 보여 줘요. 학교 시간표 확인은 평일 하루 5번이고, 설치 앱(github.io)은 10분마다 확인해요.')}}
+  catch{setSync('새로고침 실패: 인터넷 연결을 확인해 주세요. 마지막 자료를 그대로 보여 줘요.',true)}
+  S.refreshing=false;render()}
 function showNews(all){const el=document.createElement('div');el.id='news';el.innerHTML=newsHtml(all);document.body.appendChild(el)}
 
 /* ===== 상태 ===== */
@@ -253,10 +267,11 @@ const isChg=l=>l.status==='lesson'&&(l.changed||l.diff)||l.status==='none'&&l.di
 function weekList(){const tt=S.official.tt,a=new Set([weekStartOf(1),weekStartOf(2)]);if(tt?.weeks)for(const k of Object.keys(tt.weeks))if(isYmd(k)&&wdOf(k)===1)a.add(k);return[...a].sort()}
 function weekLabel(ws){const w1=weekStartOf(1);return ws===w1?'이번 주':ws===weekStartOf(2)?'다음 주':ws===addDays(w1,-7)?'지난주':`${md(ws)} 주`}
 function ago(v){if(!validTs(v))return'';const m=Math.round((Date.now()-new Date(v).getTime())/6e4);return m<1?'방금':m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`}
+function lastChk(){return[S.official.tt?.checkedAt,window.__lastCheck].filter(validTs).sort().pop()}
 function ttStatus(w){
   const tt=S.official.tt;
   if(tt===undefined)return'<p class="st">시간표 불러오는 중…</p>';
-  const chk=tt?.checkedAt?`마지막 확인 ${esc(kts(tt.checkedAt))} (${ago(tt.checkedAt)})`:'';
+  const lc=lastChk(),chk=lc?`마지막 확인 ${esc(kts(lc))} (${ago(lc)})`:'';
   if(w.ok)return`<p class="st">출처: 컴시간 알리미 · 원본 수정 ${esc(w.raw.sourceUpdatedAt||'미확인')} · ${chk}${tt.status==='stale'?' · <span class="warn">최근 조회 실패, 마지막 정상 자료</span>':''}</p>`;
   return`<div class="err"><b>미조회</b>: 이 주의 컴시간 시간표는 받은 기록이 없어요. 빈칸을 임의로 채우지 않았어요.${tt?.reason?`<br><small>${esc(tt.reason)}</small>`:''}${chk?`<br><small>${chk}</small>`:''}</div>`;
 }
@@ -379,6 +394,7 @@ function rHome(){safe('t-home',()=>{
     <div class="row"><p class="hb">인하부고 1학년 7반</p><button class="ver" data-news="1">v${APP_VERSION} · 새 소식</button></div>
     <h1>${esc(kdate(t))}</h1>
     <p class="hn">${nextL?`다음 수업 <b>${nextL.p.period}교시 ${esc(nextL.l.subject)}</b> · ${esc(nextL.p.start)}`:wd===0||wd===6?'주말이에요. 푹 쉬어요.':w.ok?'오늘 수업은 모두 끝났어요.':'시간표 불러오는 중'}</p>
+    <p class="hs"><span>${(()=>{const lc=lastChk();return lc?`자료 확인 ${esc(kts(lc))} · ${ago(lc)}`:'자료 확인 기록 없음'})()}</span><button class="rf" data-refresh="1" ${S.refreshing?'disabled':''}>${S.refreshing?'확인 중…':'↻ 새로고침'}</button></p>
     <div class="chips"><span><b>${open.length}</b>남은 할 일</span><span><b>${studyToday}</b>분 공부</span><span class="${changed.length?'hot':''}"><b>${changed.length}</b>변경 수업</span>${ex&&exN>=0&&exN<=45?`<span class="hot"><b>${exN?'D-'+exN:'D-day'}</b>${esc(ex.title.replace(/^1,2학년\s*/,''))}</span>`:''}</div></header>
   ${todayCard}
   ${examCard()}
@@ -521,6 +537,7 @@ document.addEventListener('click',ev=>{
   else if(d.month){S.calMonth=addMonths(S.calMonth,+d.month);S.calSel=S.calMonth+'-01';watchMonth(S.calMonth);render()}
   else if(d.cal){S.calSel=d.cal;render()}
   else if(d.install){window.claude?.use?.('desktop').then(x=>x?.install?.request?.()).catch(()=>{})}
+  else if(d.refresh){doRefresh()}
   else if(d.news){showNews(true)}
   else if(d.newsclose){$('news')?.remove();lsSet('seenVersion',APP_VERSION)}
   else if(d.meal){S.mealView=d.meal;render()}

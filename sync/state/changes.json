@@ -1,0 +1,82 @@
+[
+ {
+  "key": "[\"source\",\"2026-12-09\",2,\"통사2B · 권혜리\",\"통사2D · 오재성\"]",
+  "kind": "source",
+  "date": "2026-12-09",
+  "period": 2,
+  "before": {
+   "subject": "통사2B",
+   "teacher": "권혜리"
+  },
+  "after": {
+   "subject": "통사2D",
+   "teacher": "오재성"
+  },
+  "detectedAt": "2026-12-10T11:31:51.276Z",
+  "weekStart": "2026-12-07"
+ },
+ {
+  "key": "[\"source\",\"2026-12-09\",3,\"실험2 · 권현자\",\"통사2B · 권혜리\"]",
+  "kind": "source",
+  "date": "2026-12-09",
+  "period": 3,
+  "before": {
+   "subject": "실험2",
+   "teacher": "권현자"
+  },
+  "after": {
+   "subject": "통사2B",
+   "teacher": "권혜리"
+  },
+  "detectedAt": "2026-12-10T11:31:51.276Z",
+  "weekStart": "2026-12-07"
+ },
+ {
+  "key": "[\"source\",\"2026-12-10\",3,\"국사2 · 신인선\",\"통과2A · 조은희\"]",
+  "kind": "source",
+  "date": "2026-12-10",
+  "period": 3,
+  "before": {
+   "subject": "국사2",
+   "teacher": "신인선"
+  },
+  "after": {
+   "subject": "통과2A",
+   "teacher": "조은희"
+  },
+  "detectedAt": "2026-12-10T11:31:51.276Z",
+  "weekStart": "2026-12-07"
+ },
+ {
+  "key": "[\"source\",\"2026-12-10\",5,\"통사2D · 오재성\",\"실험2 · 권현자\"]",
+  "kind": "source",
+  "date": "2026-12-10",
+  "period": 5,
+  "before": {
+   "subject": "통사2D",
+   "teacher": "오재성"
+  },
+  "after": {
+   "subject": "실험2",
+   "teacher": "권현자"
+  },
+  "detectedAt": "2026-12-10T11:31:51.276Z",
+  "weekStart": "2026-12-07"
+ },
+ {
+  "key": "[\"source\",\"2026-12-10\",6,\"통과2A · 조은희\",\"국사2 · 신인선\"]",
+  "kind": "source",
+  "date": "2026-12-10",
+  "period": 6,
+  "before": {
+   "subject": "통과2A",
+   "teacher": "조은희"
+  },
+  "after": {
+   "subject": "국사2",
+   "teacher": "신인선"
+  },
+  "detectedAt": "2026-12-10T11:31:51.276Z",
+  "weekStart": "2026-12-07"
+ }
+]
