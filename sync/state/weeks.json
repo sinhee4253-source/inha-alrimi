@@ -381,7 +381,7 @@
  },
  "2026-12-14": {
   "ok": true,
-  "week": 2,
+  "week": 1,
   "weekStart": "2026-12-14",
   "weekStartSource": "comcigan",
   "periodAligned": true,
@@ -740,7 +740,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-11T16:05:22.637Z",
+  "fetchedAt": "2026-12-11T17:42:14.890Z",
   "stale": false,
   "fixture": false
  }
