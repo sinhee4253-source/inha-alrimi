@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,3 +66,7 @@ jobs:
           npm install --ignore-scripts --no-audit --no-fund
           node --check worker.mjs
           npm run check
+
+      - name: Cloudflare local Worker and D1 integration
+        working-directory: push/cloudflare
+        run: node local-test.mjs
