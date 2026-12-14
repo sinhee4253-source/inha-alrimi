@@ -1,0 +1,61 @@
+name: Background push development checks
+on:
+  push:
+    branches: ['friday/background-push']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Server logic and syntax
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm test
+          node --check server.mjs
+        working-directory: push
+      - name: App and service worker syntax
+        run: |
+          node --check sw.js
+          node --input-type=module -e "import fs from 'node:fs'; for(const m of fs.readFileSync('index.html','utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);"
+      - name: Verify private subscription API with temporary local database
+        working-directory: push
+        run: |
+          node --input-type=module <<'NODE'
+          import {spawn} from 'node:child_process';
+          import {mkdtempSync,rmSync} from 'node:fs';
+          import {tmpdir} from 'node:os';
+          import {join} from 'node:path';
+          import {randomBytes} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import webpush from 'web-push';
+          const dir=mkdtempSync(join(tmpdir(),'alrimi-push-'));
+          const keys=webpush.generateVAPIDKeys();
+          const child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'8766',DB_PATH:join(dir,'private.sqlite'),VAPID_PUBLIC_KEY:keys.publicKey,VAPID_PRIVATE_KEY:keys.privateKey,VAPID_SUBJECT:'mailto:test@example.invalid'},stdio:'inherit'});
+          const base='http://127.0.0.1:8766';
+          const origin='https://sinhee4253-source.github.io';
+          const token=randomBytes(32).toString('base64url');
+          const headers={Origin:origin,Authorization:'Bearer '+token,'Content-Type':'application/json'};
+          try{
+            let ready=false;
+            for(let i=0;i<20;i++){try{ready=(await fetch(base+'/health')).ok;if(ready)break}catch{}await new Promise(r=>setTimeout(r,250))}
+            assert.ok(ready);
+            const sub={endpoint:'https://fcm.googleapis.com/fcm/send/test-only',keys:{p256dh:keys.publicKey,auth:randomBytes(16).toString('base64url')}};
+            const body=JSON.stringify({cls:'1-7',subscription:sub});
+            const post=(h,b)=>fetch(base+'/subscription',{method:'POST',headers:h,body:b});
+            assert.equal((await post({...headers,Origin:'https://example.invalid'},body)).status,403);
+            assert.equal((await post(headers,JSON.stringify({cls:'1-7',subscription:{...sub,endpoint:'https://127.0.0.1/'}}))).status,400);
+            assert.equal((await post(headers,body)).status,200);
+            assert.deepEqual(await (await fetch(base+'/subscription',{headers})).json(),{ok:true,cls:'1-7'});
+            assert.equal((await post({...headers,Authorization:'Bearer '+randomBytes(32).toString('base64url')},body)).status,409);
+            assert.equal((await fetch(base+'/subscription',{method:'DELETE',headers})).status,200);
+            assert.equal((await fetch(base+'/subscription',{headers})).status,404);
+            console.log('Private subscription API and unsubscribe passed');
+          } finally {child.kill();await new Promise(r=>child.once('exit',r));rmSync(dir,{recursive:true,force:true})}
+          NODE
