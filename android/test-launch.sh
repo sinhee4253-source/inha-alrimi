@@ -36,6 +36,10 @@ mkdir -p android/test-output
 adb exec-out screencap -p > android/test-output/today.png
 tap_label "시간표"
 adb exec-out screencap -p > android/test-output/week.png
+tap_label "다음 주"
+adb exec-out screencap -p > android/test-output/next-week.png
+tap_label "지난주"
+
 tap_label "설정"
 adb exec-out screencap -p > android/test-output/settings.png
 tap_label "학교생활"
