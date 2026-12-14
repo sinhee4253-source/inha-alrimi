@@ -1,7 +1,7 @@
 name: 시간표 자동 확인
 on:
   schedule:
-    - cron: '*/10 * * * *'   # 10분마다 (GitHub 사정으로 몇 분 늦어질 수 있음)
+    - cron: '3,13,23,33,43,53 * * * *'   # 10분마다 (GitHub 사정으로 몇 분 늦어질 수 있음)
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,11 +24,13 @@ jobs:
       - name: 컴시간·나이스 조회
         env:
           DATA_DIR: ${{ github.workspace }}/sync/state
-        run: node sync/scripts/pages.js data/official.json
+        run: |
+          node sync/scripts/pages.js data/official.json
+          timeout 120s node sync/scripts/classes.js data/classes.json || echo '학급별 수집 실패 — 기존 자료 유지'
       - name: 바뀐 것만 저장
         run: |
-          if git diff --quiet -- data/official.json; then echo "변경 없음"; exit 0; fi
-          git add data/official.json sync/state
+          git add data sync/state
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git -c user.name="inha-alrimi-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "자동 확인 $(TZ=Asia/Seoul date '+%F %H:%M')"
-          git pull --rebase -X theirs || true
+          git pull --rebase
           git push
