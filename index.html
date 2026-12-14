@@ -235,8 +235,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const $=id=>document.getElementById(id);
 
 /* ===== 버전·새 소식 ===== */
-const APP_VERSION='3.5';
+const APP_VERSION='3.6';
 const NEWS=[
+['3.6','2026-12-15',['공유 링크로 받은 자료 바로 열기','공유 코드와 링크 모두 붙여넣기 지원','선택 변경 및 공유 미리보기 개선']],
 ['3.5','2026-12-15',['선택한 과제·준비물·시험 일정 공유','받은 공유 코드 미리보기 및 선택 추가','다른 앱 바로가기 연결']],
 ['3.4','2026-12-15',['수업·쉬는 시간·다음 수업 안내','다음 등교일 준비물 및 과제 연동','수행평가 진행 단계와 시험 준비율','설정 포함 백업 및 학년별 일정 개선']],
 ['3.3','2026-12-15',['홈·시간표·메뉴 디자인 정리','앱 설치 안내와 설정 개선','기존 개인 기록 및 기능 유지']],
@@ -754,8 +755,10 @@ function encode35(rows){
  if(bytes.length>16000)throw Error('한 번에 공유할 자료가 너무 많습니다.');
  return 'INHA1.'+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
+function shareLink36(code){const u=new URL(location.pathname,location.origin);u.hash='share='+code;return u.href}
+function extractShare36(raw){const t=raw.trim();if(t.startsWith('INHA1.'))return t;try{const u=new URL(t);if(u.origin===location.origin&&u.pathname===location.pathname&&u.hash.startsWith('#share='))return u.hash.slice(7)}catch{}throw Error('이 앱에서 생성한 공유 링크 또는 코드를 입력하세요.')}
 function decode35(raw){
- const text=raw.trim();if(text.length>22000||!/^INHA1\.[A-Za-z0-9_-]+$/.test(text))throw Error('올바른 공유 코드를 입력하세요.');
+ const text=extractShare36(raw);if(text.length>22000||!/^INHA1\.[A-Za-z0-9_-]+$/.test(text))throw Error('올바른 공유 코드를 입력하세요.');
  const bytes=Uint8Array.from(atob(text.slice(6).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
  if(bytes.length>16000)throw Error('공유 자료가 너무 큽니다.');
  const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
@@ -768,14 +771,14 @@ function connect35(){safe('t-connect',()=>{
  const pick=rows.map(({key,data:x})=>'<label class="prep34"><input type="checkbox" data-share-pick35="'+esc(key)+'" '+(s.selected.has(key)?'checked':'')+'><span>'+esc(shareLabel35(x))+'<small>'+esc(shareDetail35(x))+'</small></span></label>').join('');
  const received=s.incoming.map((x,i)=>'<label class="prep34"><input type="checkbox" data-share-accept35="'+i+'" '+(s.accepted.has(i)?'checked':'')+'><span>'+esc(shareLabel35(x))+'<small>'+esc(shareDetail35(x))+'</small>'+(x.scope?'<small>'+esc(x.scope)+'</small>':'')+'</span></label>').join('');
  return v3Head('연결 및 공유','기기 간 전달 · 앱 바로가기')+'<div class="v3links">'+go3('more','더보기')+'</div>'+
- card('친구에게 보내기','<p class="mu">공유할 항목을 직접 선택하세요. 이름·학급·메모·공부 기록은 자동으로 포함하지 않습니다. 제목과 시험 범위에 개인정보가 없는지 확인하세요.</p><div class="sharelist35">'+(pick||'<p class="mu">공유할 과제나 준비물, 시험을 먼저 등록하세요.</p>')+'</div><button class="btn pri" data-share35="make">공유 코드 만들기</button>'+(s.out?'<label class="l">공유 코드<textarea readonly id="share-out35">'+esc(s.out)+'</textarea></label><div class="v3links"><button class="btn" data-share35="copy">복사</button><button class="btn" data-share35="send">공유하기</button><button class="btn" data-share35="clear">코드 지우기</button></div>':''))+
- card('친구에게 받기','<p class="mu">아는 친구에게 받은 코드만 붙여넣으세요. 확인하기 전에는 아무 항목도 추가되지 않습니다.</p><label class="l">받은 코드<textarea id="share-in35" maxlength="22000" placeholder="INHA1.…">'+esc(s.input)+'</textarea></label><button class="btn" data-share35="preview">미리보기</button>'+(received?'<div class="sharelist35">'+received+'</div><button class="btn pri" data-share35="import">선택 항목 추가</button>':'')+'<p class="st" role="status">'+esc(s.message)+'</p>')+
+ card('친구에게 보내기','<p class="mu">공유할 항목을 직접 선택하세요. 이름·학급·메모·공부 기록은 자동으로 포함하지 않습니다. 제목과 시험 범위에 개인정보가 없는지 확인하세요.</p><div class="sharelist35">'+(pick||'<p class="mu">공유할 과제나 준비물, 시험을 먼저 등록하세요.</p>')+'</div><button class="btn pri" data-share35="make">공유 코드 만들기</button>'+(s.out?'<label class="l">공유 코드<textarea readonly id="share-out35">'+esc(s.out)+'</textarea></label><div class="v3links"><button class="btn" data-share35="copy">코드 복사</button><button class="btn" data-share35="link">링크 복사</button><button class="btn" data-share35="send">공유하기</button><button class="btn" data-share35="clear">코드 지우기</button></div>':''))+
+ card('친구에게 받기','<p class="mu">아는 친구에게 받은 링크 또는 코드를 붙여넣으세요. 확인하기 전에는 아무 항목도 추가되지 않습니다.</p><label class="l">받은 코드<textarea id="share-in35" maxlength="22500" placeholder="공유 링크 또는 INHA1.…">'+esc(s.input)+'</textarea></label><button class="btn" data-share35="preview">미리보기</button>'+(received?'<div class="sharelist35">'+received+'</div><button class="btn pri" data-share35="import">선택 항목 추가</button>':'')+'<p class="st" role="status">'+esc(s.message)+'</p>')+
  card('연결된 앱','<p class="mu">직접 사용하는 앱의 HTTPS 주소를 등록하면 바로 열 수 있습니다. 계정이나 개인 기록은 연동하지 않습니다.</p>'+
  (links.map(x=>{const url=safeAppUrl35(x.url);return url?'<div class="it"><div class="tx"><b>'+esc(x.name)+'</b><p>'+esc(new URL(url).hostname)+'</p></div><div class="acts"><button class="btn sm" data-link-open35="'+esc(x.id)+'">열기</button><button class="btn sm del" data-link-del35="'+esc(x.id)+'">삭제</button></div></div>':''}).join('')||'<p class="mu">등록된 앱 없음</p>')+
  '<form class="fm" id="app-link35"><label class="l">앱 이름<input name="name" maxlength="40" required placeholder="예: 자비스"></label><label class="l">앱 주소<input name="url" type="url" maxlength="500" required placeholder="https://"></label><button class="btn pri">앱 추가</button></form>');
 })}
 document.addEventListener('input',e=>{if(e.target.id==='share-in35'){shareState35.input=e.target.value;shareState35.incoming=[];shareState35.accepted.clear()}});
-document.addEventListener('change',e=>{const d=e.target.dataset,s=shareState35;if(d.sharePick35){if(e.target.checked)s.selected.add(d.sharePick35);else s.selected.delete(d.sharePick35);s.out='';const out=$('share-out35');if(out)out.value=''}if(d.shareAccept35!==undefined){const i=Number(d.shareAccept35);if(e.target.checked)s.accepted.add(i);else s.accepted.delete(i)}});
+document.addEventListener('change',e=>{const d=e.target.dataset,s=shareState35;if(d.sharePick35){if(e.target.checked)s.selected.add(d.sharePick35);else s.selected.delete(d.sharePick35);s.out='';if($('share-out35'))render()}if(d.shareAccept35!==undefined){const i=Number(d.shareAccept35);if(e.target.checked)s.accepted.add(i);else s.accepted.delete(i)}});
 document.addEventListener('submit',e=>{if(e.target.id!=='app-link35')return;e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),name=shareText35(v.name,40),url=safeAppUrl35(v.url);const rows=appLinks35();if(!name||!url){alert('유효한 앱 이름과 HTTPS 주소를 입력하세요.');return}if(rows.length>=20){alert('최대 20개까지 등록할 수 있습니다.');return}if(rows.some(x=>x.url===url)){alert('이미 등록된 주소입니다.');return}lsSet('links35',[...rows,{id:uid(),name,url}]);render()});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=shareState35;
@@ -790,10 +793,13 @@ document.addEventListener('click',async e=>{
    s.out=encode35(items);s.message='공유 코드 생성 완료';render();return;
   }
   if(d.share35==='clear'){s.out='';render();return}
-  if(d.share35==='copy'||d.share35==='send'){
+  if(['copy','link','send'].includes(d.share35)){
    if(!s.out)throw Error('공유 코드를 먼저 생성하세요.');
-   if(d.share35==='send'&&navigator.share){await navigator.share({title:'인하부고 알리미 공유 자료',text:s.out});return}
-   if(navigator.clipboard){await navigator.clipboard.writeText(s.out);alert('공유 코드를 복사했습니다.')}else{$('share-out35')?.select();alert('선택된 코드를 직접 복사하세요.')}return;
+   const link=shareLink36(s.out),short=link.length<=1800;
+   if(d.share35==='link'&&!short)throw Error('링크로 보내기에는 자료가 너무 많습니다. 코드 복사를 이용하세요.');
+   const value=d.share35==='copy'||!short?s.out:link;
+   if(d.share35==='send'&&navigator.share){await navigator.share(short?{title:'인하부고 알리미 공유 자료',url:link}:{title:'인하부고 알리미 공유 자료',text:s.out});return}
+   if(navigator.clipboard){await navigator.clipboard.writeText(value);alert('공유 '+(value===link?'링크':'코드')+'를 복사했습니다.')}else{const out=$('share-out35');if(out){out.value=value;out.select()}alert('선택된 내용을 직접 복사하세요.')}return;
   }
   if(d.share35==='preview'){
    s.incoming=[];s.accepted.clear();s.incoming=decode35(s.input);s.message=s.incoming.length+'개 항목 · 추가할 항목을 선택하세요.';render();return;
@@ -805,7 +811,7 @@ document.addEventListener('click',async e=>{
     const k=x.kind,existing=k==='tasks'?S.items.tasks:extras[k];
     if(existing.some(v=>JSON.stringify(cleanShare35(k,v))===JSON.stringify(x)))continue;
     const {kind,...v}=x,now=new Date().toISOString(),item={...v,id:uid(),done:false};
-    if(k==='tasks'){S.items.tasks.push({...item,pri:'n',createdAt:now,updatedAt:now});lsSet('tasks',S.items.tasks)}
+    if(k==='tasks'){await save('tasks',{...item,pri:'n',createdAt:now,updatedAt:now})}
     else{extras[k].push(item);lsSet('v2.extras',extras)}n++;
    }
    s.input='';s.incoming=[];s.accepted.clear();s.message=n+'개 추가 · 중복 '+(rows.length-n)+'개 건너뜀';render();
@@ -874,6 +880,8 @@ loadLocal();tFinishIfDue();render();loadClasses();loadNotices();
 if(lsGet('seenVersion')!==APP_VERSION)showNews(false);
 function openInbox31(){document.querySelector('nav [data-go="more"]')?.click();document.querySelector('#t-more [data-go="inbox"]')?.click()}
 if(location.hash==='#inbox'){openInbox31();history.replaceState(null,'',location.pathname+location.search)}
+function openShare36(){if(!location.hash.startsWith('#share='))return;const raw=location.hash.slice(7);history.replaceState(null,'',location.pathname+location.search);const s=shareState35;s.input='';s.incoming=[];s.accepted.clear();try{s.incoming=decode35(raw);s.input=raw;s.message='친구가 보낸 '+s.incoming.length+'개 항목 · 추가할 항목을 선택하세요.'}catch(e){s.message='유효하지 않은 공유 링크입니다.'}document.querySelector('nav [data-go="more"]')?.click();document.querySelector('#t-more [data-go="connect"]')?.click();}
+openShare36();window.addEventListener('hashchange',openShare36);
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='OPEN_INBOX')openInbox31()});
 let installPrompt33=null;
 const installed33=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
