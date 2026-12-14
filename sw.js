@@ -1,5 +1,5 @@
 // 앱 화면은 캐시해서 오프라인에서도 열리고, 자료(data/)는 항상 네트워크 먼저 시도.
-const V = 'inha-v5';
+const V = 'inha-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('inha-') && k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -14,4 +14,15 @@ self.addEventListener('fetch', (e) => {
   } else {
     e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
   }
+});
+
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil((async()=>{
+    const root=new URL('./',self.registration.scope);
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const app=windows.find(c=>c.url.startsWith(root.href));
+    if(app){await app.focus();app.postMessage({type:'OPEN_INBOX'});return}
+    root.hash='inbox';await self.clients.openWindow(root.href);
+  })());
 });
