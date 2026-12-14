@@ -35,7 +35,7 @@ jobs:
         run: cat android/app/build/reports/lint-results-debug.txt || true
       - uses: actions/upload-artifact@v4
         with:
-          name: inha-alrimi-4.0.1-preview
+          name: inha-alrimi-4.0.2-preview
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -53,3 +53,10 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash android/test-launch.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inha-alrimi-4.0.2-screenshots
+          path: android/test-output/*.png
+          if-no-files-found: warn
+          retention-days: 14
