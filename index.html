@@ -169,11 +169,34 @@ nav.bn{background:var(--card);backdrop-filter:none;grid-template-columns:repeat(
 .sharelist35{max-height:300px;overflow:auto;margin:12px 0;border-top:1px solid var(--line)}#t-connect .card>.btn{margin-top:8px}#t-connect textarea{min-height:100px;font-size:14px;word-break:break-all}#t-connect .prep34 span{overflow-wrap:anywhere}
 .module-row37{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.module-row37 label{display:flex;align-items:center;gap:10px;min-width:0;flex:1}.module-row37 label small{display:block;opacity:.75;font-size:12px}.module-row37 .acts{flex-shrink:0}.module-row37 .btn{min-width:38px;min-height:38px}.module-row37 .btn:disabled{opacity:.3}.home-module37{display:contents}.shortcut37{margin:4px}
 .share-dialog38{box-sizing:border-box;width:min(92vw,440px);max-height:85dvh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card,#202823);color:var(--ink)}.share-dialog38::backdrop{background:#0009}.share-dialog38 h2{margin:0 0 14px}.share-actions38{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.share-actions38 .btn{flex:1}.share-preview38{border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere;max-height:35vh;overflow:auto}.share-dialog38 textarea{width:100%;min-height:74px}.share-dialog38 p{white-space:pre-wrap}.share-dialog38 [role=status]{font-size:13px;margin:8px 0 0}#t-connect button:disabled{opacity:.45;cursor:default}
+
+/* Mobile app chrome */
+:root{--bg:light-dark(#f2f4f5,#101618);--card:light-dark(#ffffff,#1a2225);--line:light-dark(#e6ebed,#2c373a);--ink:light-dark(#182327,#e8eff0);--muted:light-dark(#637177,#9baaad);--green:light-dark(#23654c,#91d6b4);--gsoft:light-dark(#e3f2eb,#223a30)}
+body{overscroll-behavior-y:contain;font-family:system-ui,-apple-system,"Pretendard Variable","Noto Sans KR",sans-serif}
+.appbar39{position:sticky;top:0;z-index:12;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.appbar-inner39{height:58px;max-width:680px;margin:auto;padding:0 14px;display:flex;align-items:center;gap:6px}
+.appbar-title39{flex:1;line-height:1.2;display:flex;flex-direction:column;gap:3px}.appbar-title39 b{font-size:21px;font-weight:720;letter-spacing:-.04em}.appbar-title39 small{font-size:11px;color:var(--muted)}.appbar-title39 small:empty{display:none}
+.appicon39{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:24px;background:transparent;color:var(--ink);padding:0}.appicon39[hidden]{display:none}.appicon39 svg,.menu-icon39 svg,.menu-chevron39{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.appicon39 i{position:absolute;top:7px;right:8px;width:8px;height:8px;background:var(--green);border-radius:50%;border:1px solid var(--card)}.appicon39 i[hidden]{display:none}
+main{padding:10px 12px calc(90px + env(safe-area-inset-bottom));min-height:calc(100dvh - 58px)}
+.sync{font-size:11px;line-height:1.4;margin:0 2px 8px;max-height:3em;overflow:auto}.sync:not(.warn){opacity:.8}
+.sr39{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.v3head{margin:0 3px 8px;min-height:0}.v3head:has(.eb:empty),.v3head:not(:has(.eb)){margin:0;height:0}
+.card{padding:15px 14px;border:0;border-radius:15px;box-shadow:none;margin-bottom:10px}.card h2{font-size:17px;letter-spacing:-.025em;margin-bottom:5px}
+.v3hero{border:0;border-radius:15px;background:var(--gsoft);padding:17px}.v3hero h2{font-size:24px}.v3hero .btn{background:var(--card)}
+.v3grid{border:0;border-radius:15px}.v3tile{min-height:72px}.v3tile strong{font-size:21px}
+.btn{border:0;background:var(--gsoft);color:var(--green);border-radius:11px;min-height:44px;box-shadow:none}.btn.pri{background:var(--green);color:var(--on)}.btn.del{background:var(--rsoft);color:var(--red)}.btn.sm{min-height:38px;padding:0 12px}.btn:disabled{opacity:.4}.seg{border-radius:12px;padding:4px;display:flex;gap:2px}.seg button{flex:1;min-height:40px;border-radius:9px}.seg button.on{border:0;background:var(--card)}
+.v3links .btn{flex:1 1 auto}.v3links{margin:6px 0 10px}.it{padding:12px 0}.it .tx b{overflow-wrap:anywhere}input:not([type=checkbox]),select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:11px;min-height:46px}input[type=checkbox]{accent-color:var(--green)}
+#t-more .menu-row39{display:grid;grid-template-columns:40px minmax(0,1fr) 18px;min-height:68px;gap:12px;padding:12px 14px}
+.menu-icon39{width:40px;height:40px;display:grid;place-items:center;background:var(--gsoft);color:var(--green);border-radius:12px}.menu-icon39 svg{width:21px;height:21px}.menu-text39{display:flex;flex-direction:column;gap:3px}.menu-chevron39{width:18px;height:18px;color:var(--muted)}
+nav.bn{border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -4px 18px #00000008}
+nav.bn button{min-height:58px;gap:4px;font-size:11px;color:var(--muted)}nav.bn svg{width:23px;height:23px}nav.bn button.on svg{width:58px;height:31px;padding:4px 17px;background:var(--gsoft);border-radius:20px;margin:-4px 0 0;box-sizing:border-box}
+.share-dialog38{margin:auto auto 0;max-width:520px;width:100%;border:0;border-radius:22px 22px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom));max-height:85dvh}.share-dialog38::before{content:'';display:block;width:32px;height:4px;background:var(--line);border-radius:4px;margin:-9px auto 16px}.share-dialog38 textarea{font-size:13px}.share-actions38{gap:8px}
+@media(prefers-reduced-motion:no-preference){button{transition:background-color .12s,opacity .12s}button:active:not(:disabled){opacity:.72}.share-dialog38[open]{animation:sheet39 .18s ease-out}@keyframes sheet39{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}}
+@media(min-width:720px){main{padding-left:20px;padding-right:20px}.share-dialog38{margin:auto;border-radius:18px;width:440px}}
 </style>
 </head>
 <body>
-<main>
-  <p class="sync" id="sync">자료 불러오는 중…</p>
+<header class="appbar39"><div class="appbar-inner39"><button class="appicon39" id="app-back39" aria-label="이전 메뉴" hidden><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="appbar-title39"><b id="app-title39">인하부고</b><small id="app-sub39"></small></div><button class="appicon39" data-go="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg></button><button class="appicon39" data-go="inbox" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i id="app-unread39" hidden></i></button></div></header><main>
+  <p class="sync" id="sync" role="status">자료 불러오는 중…</p>
   <section class="tab" id="t-home"></section>
   <section class="tab" id="t-tt" hidden></section>
   <section class="tab" id="t-chg" hidden></section>
@@ -237,8 +260,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const $=id=>document.getElementById(id);
 
 /* ===== 버전·새 소식 ===== */
-const APP_VERSION='3.8';
+const APP_VERSION='3.9';
 const NEWS=[
+['3.9','2026-12-15',['모바일 앱형 상단 바와 하단 탐색','더보기 메뉴를 아이콘 목록으로 개선','홈·공유·설정 화면 간격 및 버튼 통일','설치 앱 바로가기와 화면 안전영역 개선']],
 ['3.8','2026-12-15',['플래너 항목별 바로 공유','공유 내용 미리보기 및 앱 자체 안내창','공유할 항목이 없을 때 등록 안내']],
 ['3.7','2026-12-15',['홈 확장 기능 센터','카드 표시 선택 및 순서 변경','개인 일정과 앱 바로가기 홈 카드','홈 구성 백업 및 기본 배치 복원']],
 ['3.6','2026-12-15',['공유 링크로 받은 자료 바로 열기','공유 코드와 링크 모두 붙여넣기 지원','선택 변경 및 공유 미리보기 개선']],
@@ -670,7 +694,7 @@ setInterval(()=>{if(document.visibilityState==='visible'){notifyV2();if(S.tab===
 setInterval(()=>{if(document.visibilityState==='visible')loadClasses()},5*60e3);
 
 
-const v3Head=(title,sub='')=>'<div class="v3head"><div><p class="eb">'+esc(sub)+'</p><h1>'+esc(title)+'</h1></div><button class="btn sm" data-go="search">검색</button></div>';
+const v3Head=(title,sub='')=>'<div class="v3head"><h1 class="sr39">'+esc(title)+'</h1>'+(sub?'<p class="eb">'+esc(sub)+'</p>':'')+'</div>';
 const go3=(tab,label)=>'<button class="btn" data-go="'+tab+'">'+esc(label)+'</button>';
 const priority3=x=>{const n=isYmd(x.due)?dayDiff(x.due):99;return (n<0?100:n===0?80:n===1?60:n<=3?40:n<=7?20:0)+({u:20,h:10,n:0}[x.pri]||0)};
 const ordered3=()=>S.items.tasks.filter(x=>!x.done).slice().sort((a,b)=>priority3(b)-priority3(a)||byDue(a,b));
@@ -717,7 +741,7 @@ function events37(){
 function links37(){return card('앱 바로가기',appLinks35().filter(x=>safeAppUrl35(x.url)).map(x=>'<button class="btn shortcut37" data-link-open35="'+esc(x.id)+'">'+esc(x.name)+'</button>').join('')+go3('connect','앱 연결 관리'))}
 function modules37(){safe('t-modules',()=>{
  const keys=moduleOrder37();
- return v3Head('확장 기능 센터','홈 화면 구성')+'<div class="v3links">'+go3('home','홈 미리보기')+go3('more','더보기')+'</div>'+card('홈 화면 카드','<p class="mu">표시 여부와 순서를 변경하세요. 숨겨도 기록은 삭제되지 않으며 기존 메뉴에서 계속 사용할 수 있습니다.</p><div class="module-list37">'+keys.map((k,i)=>'<div class="module-row37"><label><input type="checkbox" data-module-toggle37="'+k+'" '+(moduleOn37(k)?'checked':'')+'><span><b>'+esc(moduleDefs37[k][0])+'</b><small>'+esc(moduleDefs37[k][1])+'</small></span></label><div class="acts"><button class="btn sm" data-module-move37="'+k+':-1" aria-label="'+esc(moduleDefs37[k][0])+' 위로" '+(i===0?'disabled':'')+'>↑</button><button class="btn sm" data-module-move37="'+k+':1" aria-label="'+esc(moduleDefs37[k][0])+' 아래로" '+(i===keys.length-1?'disabled':'')+'>↓</button></div></div>').join('')+'</div>')+card('배치 프리셋','<p class="mu">구성만 변경합니다. 과제·일정·기록은 유지됩니다.</p><div class="v3links"><button class="btn" data-module-preset37="school">학교생활 중심</button><button class="btn" data-module-preset37="minimal">간단하게</button><button class="btn" data-module-preset37="default">기본 배치</button></div>');
+ return v3Head('확장 기능 센터','홈 화면 구성')+'<div class="v3links">'+go3('home','홈 미리보기')+'</div>'+card('홈 화면 카드','<p class="mu">표시 여부와 순서를 변경하세요. 숨겨도 기록은 삭제되지 않으며 기존 메뉴에서 계속 사용할 수 있습니다.</p><div class="module-list37">'+keys.map((k,i)=>'<div class="module-row37"><label><input type="checkbox" data-module-toggle37="'+k+'" '+(moduleOn37(k)?'checked':'')+'><span><b>'+esc(moduleDefs37[k][0])+'</b><small>'+esc(moduleDefs37[k][1])+'</small></span></label><div class="acts"><button class="btn sm" data-module-move37="'+k+':-1" aria-label="'+esc(moduleDefs37[k][0])+' 위로" '+(i===0?'disabled':'')+'>↑</button><button class="btn sm" data-module-move37="'+k+':1" aria-label="'+esc(moduleDefs37[k][0])+' 아래로" '+(i===keys.length-1?'disabled':'')+'>↓</button></div></div>').join('')+'</div>')+card('배치 프리셋','<p class="mu">구성만 변경합니다. 과제·일정·기록은 유지됩니다.</p><div class="v3links"><button class="btn" data-module-preset37="school">학교생활 중심</button><button class="btn" data-module-preset37="minimal">간단하게</button><button class="btn" data-module-preset37="default">기본 배치</button></div>');
 })}
 function setModule37(k,on){if(!Object.hasOwn(moduleDefs37,k))return;const flag=moduleDefs37[k][2];if(flag)pref[flag]=on;else{const v=cleanModules37(pref.homeModules37);v.hidden=v.hidden.filter(x=>x!==k);if(!on)v.hidden.push(k);pref.homeModules37=v}}
 document.addEventListener('change',e=>{const k=e.target.dataset.moduleToggle37;if(!k)return;setModule37(k,e.target.checked);savePref();render()});
@@ -728,7 +752,24 @@ const remaining=cur?Math.max(0,end(cur)-n):0,partial=d?.lessons?.some(l=>l.statu
 const hero=cur?'<p class="eb">현재 수업 · '+cur.period+'교시</p><h2>'+esc(cur.subject)+'</h2><p>'+remaining+'분 남음</p><div class="bar"><i style="width:'+Math.max(0,Math.min(100,(n-cur.m)/Math.max(1,end(cur)-cur.m)*100))+'%"></i></div>': '<p class="eb">수업 상태</p><h2>'+esc(!w.ok||(!rows.length&&partial)?'시간표 미수신':next?(first&&n<first.m?'수업 시작 전':'쉬는 시간'):last&&n>=end(last)?'오늘 수업 종료':rows.length?'수업 시간 외':'등록된 수업 없음')+'</h2>';
 const cards37={hero:()=>'<div class="v3hero">'+hero+(next?'<p class="mu">다음 '+next.period+'교시 '+esc(next.subject)+' · '+esc(next.start)+(cur?'':' · '+Math.max(0,next.m-n)+'분 후')+'</p>':'')+(last&&n<end(last)&&!partial?'<p class="mu">마지막 수업 종료까지 약 '+(end(last)-n)+'분</p>':'')+'<p class="v3status">교시 길이 '+duration+'분 기준 · '+(lc?'마지막 수집 '+esc(kts(lc)):'수집 기록 없음')+'</p>'+go3('inbox','알림 센터'+(unread31().length?' · 새 '+unread31().length+'건':''))+' '+action('refresh','새로고침')+'</div>',overview:()=>'<div class="v3grid">'+tile3('todo',examDate?dday(examDate):'미등록','다가오는 시험','exams')+tile3('todo',p.length+'개','미완료 수행평가','tasks')+tile3('chg',w.ok?changes.length+'건':'미확인','향후 7일 변경 기록')+tile3('timer',study+'분','오늘 학습')+'</div>',schedule:()=>card('오늘 시간표',rows.length?rows.map(l=>'<div class="v3lesson '+(cur?.period===l.period?'now':'')+'"><small>'+l.period+'교시<br>'+esc(l.start||'--')+'</small><b>'+esc(l.subject)+'</b><small>'+ (cur?.period===l.period?'수업 중':isChg(l)?'변경':'')+'</small></div>').join('')+'<div class="v3links">'+go3('tt','주간 시간표')+'</div>':'<p class="mu">'+(w.ok&&!partial?'등록된 수업 없음':'시간표 미수신')+'</p>'),tasks:()=>card('할 일',tasks.slice(0,4).map(taskRow).join('')||'<p class="mu">남은 할 일 없음</p>'),prep:()=>nextPrep34(),exam:()=>(examDate?card('시험 일정','<b>'+esc(dday(examDate))+'</b> · '+esc(examDate)+examSummary34(examDate)+' '+'<button class="btn" data-go="todo" data-planner="exams">시험범위 관리</button>'):card('시험 일정','<p class="mu">예정된 시험 없음</p><button class="btn" data-go="todo" data-planner="exams">시험범위 관리</button>')),meal:()=>mealCard(),notice:()=>noticeV2(),events:()=>events37(),links:()=>links37()};
 return v3Head('인하부고 알리미',pref.grade+'학년 '+pref.room+'반 · '+kdate(today()))+'<div class="v3links">'+go3('modules','홈 편집')+'</div>'+moduleOrder37().filter(moduleOn37).map(k=>'<div class="home-module37" data-home-module37="'+k+'">'+cards37[k]()+'</div>').join('')+(!moduleOrder37().some(moduleOn37)?card('홈 화면','<p class="mu">표시할 카드를 선택하세요.</p>'+go3('modules','홈 편집')):'')})}
-function more3(){safe('t-more',()=>v3Head('더보기','')+'<div class="v3grid">'+[['cal','학사일정','달력·개인 일정'],['chg','변경 기록','시간표 변경'],['memo','메모','직접 기록'],['inbox','알림','마감·변경'],['connect','연결 및 공유','친구에게 일정 전달 · 앱 바로가기'],['modules','확장 기능 센터','홈 화면 구성'],['settings','설정','백업·화면·학급'],['search','검색','기록 찾기']].map(x=>tile3(...x)).join('')+'</div>'+card('데이터 상태','<p>앱 버전 '+esc(APP_VERSION)+'</p><p>전체 학급 자료: '+esc(allClasses?Object.keys(allClasses.classes||{}).length+'개 학급':classError||'아직 미수신')+'</p><p class="mu">시간표와 나이스는 서로 별도로 수집됩니다. '+esc(selectedTT()?.status||'미수신')+'</p>'+go3('settings','설정 및 백업')))}
+
+const screenNames39={home:'인하부고',tt:'학교생활',timer:'학습',todo:'플래너',more:'더보기',cal:'학사일정',chg:'변경 기록',memo:'메모',settings:'설정',search:'검색',inbox:'알림',connect:'연결 및 공유',modules:'홈 화면 편집'};
+function appChrome39(){
+ const tab=S.tab,main=['home','tt','timer','todo','more'].includes(tab);
+ $('app-title39').textContent=screenNames39[tab]||'인하부고';
+ $('app-sub39').textContent=tab==='home'?pref.grade+'학년 '+pref.room+'반':'';
+ $('app-back39').hidden=main;
+ $('app-unread39').hidden=!unread31().length;
+ document.querySelectorAll('nav.bn button').forEach(b=>{if(b.classList.contains('on'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ const theme=pref.theme==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):pref.theme;
+ document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#141a1c':'#ffffff';
+}
+document.addEventListener('click',e=>{if(e.target.closest('#app-back39'))document.querySelector('nav [data-go="'+(['cal','chg'].includes(S.tab)?'tt':S.tab==='modules'?'home':'more')+'"]')?.click()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>appChrome39());
+const menuIcons39={cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',chg:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',memo:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',inbox:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',connect:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m9 11 6-4m-6 6 6 4"/>',modules:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>'};
+function menuRow39(tab,title,sub){return '<button class="v3tile menu-row39" data-go="'+tab+'"><span class="menu-icon39"><svg viewBox="0 0 24 24">'+menuIcons39[tab]+'</svg></span><span class="menu-text39"><strong>'+esc(title)+'</strong><small>'+esc(sub)+'</small></span><svg class="menu-chevron39" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>'}
+
+function more3(){safe('t-more',()=>v3Head('더보기','')+'<div class="v3grid">'+[['cal','학사일정','달력·개인 일정'],['chg','변경 기록','시간표 변경'],['memo','메모','직접 기록'],['inbox','알림','마감·변경'],['connect','연결 및 공유','친구에게 일정 전달 · 앱 바로가기'],['modules','확장 기능 센터','홈 화면 구성'],['settings','설정','백업·화면·학급'],['search','검색','기록 찾기']].map(x=>menuRow39(...x)).join('')+'</div>'+card('데이터 상태','<p>앱 버전 '+esc(APP_VERSION)+'</p><p>전체 학급 자료: '+esc(allClasses?Object.keys(allClasses.classes||{}).length+'개 학급':classError||'아직 미수신')+'</p><p class="mu">시간표와 나이스는 서로 별도로 수집됩니다. '+esc(selectedTT()?.status||'미수신')+'</p>'+go3('settings','설정 및 백업')))}
 function inbox3(){safe('t-inbox',()=>v3Head('알림 센터','시간표 변동 · 마감')+changeInbox31()+card('다가오는 마감',ordered3().filter(x=>isYmd(x.due)&&dayDiff(x.due)<=7).map(taskRow).join('')||'<p class="mu">마감 임박 항목 없음</p>')+noticeV2())}
 let query3='';
 function searchResults3(){const q=query3.trim().toLowerCase();if(!q)return '<p class="mu">과목, 제목, 내용 또는 날짜를 검색하세요.</p>';const groups=[['tasks','todo','할 일'],['events','cal','일정'],['notes','memo','메모'],['study','timer','공부']];const matches=[];for(const [key,tab,label]of groups)for(const x of S.items[key])if([x.title,x.subject,x.body,x.memo,x.date,x.due].some(v=>String(v||'').toLowerCase().includes(q)))matches.push({tab,planner:tab==='todo'?'tasks':'',label,title:x.title||x.subject||'공부 기록',sub:x.date||x.due||''});for(const x of extras.exams)if([x.subject,x.scope,x.date].some(v=>String(v||'').toLowerCase().includes(q)))matches.push({tab:'todo',planner:'exams',label:'시험',title:x.subject,sub:x.scope});for(const x of extras.supplies)if(String(x.title||'').toLowerCase().includes(q))matches.push({tab:'todo',planner:'supplies',label:'준비물',title:x.title,sub:x.date});return matches.slice(0,100).map(x=>'<button class="btn v3result" data-go="'+x.tab+'"'+(x.planner?' data-planner="'+x.planner+'"':'')+'><b>'+esc(x.title)+'</b> · '+esc(x.label)+'<br><small>'+esc(x.sub)+'</small></button>').join('')||'<p class="mu">검색 결과 없음</p>'}
@@ -744,7 +785,7 @@ if(tab==='tasks'){el.insertAdjacentHTML('afterbegin',v3Head('플래너','마감�
 else el.innerHTML=v3Head('플래너','학습 준비')+seg+(tab==='exams'?examV2()+examProgress3():supplyV2());
 }
 if(S.tab==='timer'){el.insertAdjacentHTML('afterbegin',v3Head('학습','타이머·기록·통계'));el.insertAdjacentHTML('beforeend',statsV2())}
-if(['settings','memo','cal','chg'].includes(S.tab))el.insertAdjacentHTML('afterbegin','<div class="v3links">'+go3('more','더보기')+go3('home','홈')+'</div>')}
+if(['settings','memo','cal','chg'].includes(S.tab))el.dataset.subpage='true'}
 let deferred3=false;
 const dirty3=new Set();
 function formKey3(form){return form?S.tab+':'+(form.dataset.form||form.dataset.v2Form||form.id||''):''}
@@ -818,7 +859,7 @@ function connect35(){safe('t-connect',()=>{
  const count=rows.filter(x=>s.selected.has(x.key)).length;
  const pick=rows.map(({key,data:x})=>'<label class="prep34"><input type="checkbox" data-share-pick35="'+esc(key)+'" '+(s.selected.has(key)?'checked':'')+'><span>'+esc(shareLabel35(x))+'<small>'+esc(shareDetail35(x))+'</small></span></label>').join('');
  const received=s.incoming.map((x,i)=>'<label class="prep34"><input type="checkbox" data-share-accept35="'+i+'" '+(s.accepted.has(i)?'checked':'')+'><span>'+esc(shareLabel35(x))+'<small>'+esc(shareDetail35(x))+'</small>'+(x.scope?'<small>'+esc(x.scope)+'</small>':'')+'</span></label>').join('');
- return v3Head('연결 및 공유','기기 간 전달 · 앱 바로가기')+'<div class="v3links">'+go3('more','더보기')+'</div>'+
+ return v3Head('연결 및 공유','기기 간 전달 · 앱 바로가기')+
  card('친구에게 보내기','<p>플래너에서 항목 옆 공유 버튼을 누르면 바로 보낼 수 있어요.</p><div class="v3links"><button class="btn" data-go="todo" data-planner="tasks">과제 등록</button><button class="btn" data-go="todo" data-planner="exams">시험 등록</button><button class="btn" data-go="todo" data-planner="supplies">준비물 등록</button></div><h3>여러 항목 한꺼번에 보내기</h3><p class="mu">보낼 항목만 체크하세요. 이름·학급·메모·공부 기록은 자동으로 포함하지 않습니다.</p><div class="sharelist35">'+(pick||'<p class="mu">아직 공유할 항목이 없어요. 위에서 먼저 등록해 주세요.</p>')+'</div><button class="btn pri" data-share35="make" '+(count<1||count>30?'disabled':'')+'>선택 '+count+'개 공유 준비</button><p class="mu" id="share-count38">'+(count>30?'한 번에 최대 30개까지 선택할 수 있어요.':'')+'</p>'+(s.out?'<label class="l">공유 코드<textarea readonly id="share-out35">'+esc(s.out)+'</textarea></label><div class="v3links"><button class="btn" data-share35="copy">코드 복사</button><button class="btn" data-share35="link">링크 복사</button><button class="btn" data-share35="send">공유하기</button><button class="btn" data-share35="clear">코드 지우기</button></div>':''))+
  card('친구에게 받기','<p class="mu">아는 친구에게 받은 링크 또는 코드를 붙여넣으세요. 확인하기 전에는 아무 항목도 추가되지 않습니다.</p><label class="l">받은 코드<textarea id="share-in35" maxlength="22500" placeholder="공유 링크 또는 INHA1.…">'+esc(s.input)+'</textarea></label><button class="btn" data-share35="preview">미리보기</button>'+(received?'<div class="sharelist35">'+received+'</div><button class="btn pri" data-share35="import">선택 항목 추가</button>':'')+'<p class="st" role="status">'+esc(s.message)+'</p>')+
  card('연결된 앱','<p class="mu">직접 사용하는 앱의 HTTPS 주소를 등록하면 바로 열 수 있습니다. 계정이나 개인 기록은 연동하지 않습니다.</p>'+
@@ -868,7 +909,7 @@ document.addEventListener('click',async e=>{
 });
 
 const R={home:home3,tt:rTT,chg:rChg,todo:rTodo,cal:rCal,timer:rTimer,memo:rMemo,settings:rSettings,more:more3,search:search3,inbox:inbox3,connect:connect35,modules:modules37};
-function render(){captureDraft3();R[S.tab]();enhance3();restoreDraft3()}
+function render(){captureDraft3();R[S.tab]();enhance3();restoreDraft3();appChrome39()}
 
 /* ===== 이벤트 ===== */
 document.addEventListener('click',ev=>{
@@ -930,6 +971,7 @@ function openInbox31(){document.querySelector('nav [data-go="more"]')?.click();d
 if(location.hash==='#inbox'){openInbox31();history.replaceState(null,'',location.pathname+location.search)}
 function openShare36(){if(!location.hash.startsWith('#share='))return;const raw=location.hash.slice(7);history.replaceState(null,'',location.pathname+location.search);const s=shareState35;s.input='';s.incoming=[];s.accepted.clear();try{s.incoming=decode35(raw);s.input=raw;s.message='친구가 보낸 '+s.incoming.length+'개 항목 · 추가할 항목을 선택하세요.'}catch(e){s.message='유효하지 않은 공유 링크입니다.'}document.querySelector('nav [data-go="more"]')?.click();document.querySelector('#t-more [data-go="connect"]')?.click();}
 openShare36();window.addEventListener('hashchange',openShare36);
+function openShortcut39(){const tabs={'#school':'tt','#planner':'todo'};const tab=tabs[location.hash];if(tab){history.replaceState(null,'',location.pathname+location.search);document.querySelector('nav [data-go="'+tab+'"]')?.click()}}openShortcut39();window.addEventListener('hashchange',openShortcut39);
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='OPEN_INBOX')openInbox31()});
 let installPrompt33=null;
 const installed33=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
