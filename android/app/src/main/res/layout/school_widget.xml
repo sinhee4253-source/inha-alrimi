@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:orientation="vertical" android:background="@drawable/widget_bg" android:padding="16dp" android:layout_width="match_parent" android:layout_height="match_parent">
+ <TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="인하부고 · 오늘 시간표" android:textColor="#ffffff" android:textStyle="bold" android:textSize="16sp"/>
+ <TextView android:id="@+id/widget_lessons" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:textColor="#ffffff" android:textSize="14sp" android:text="앱을 열어 시간표를 확인하세요."/>
+ <TextView android:id="@+id/widget_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#b7d6c4" android:textSize="11sp"/>
+</LinearLayout>
