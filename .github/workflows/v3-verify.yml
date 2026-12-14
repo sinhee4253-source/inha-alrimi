@@ -1,7 +1,7 @@
 name: V3 development verification
 on:
   push:
-    branches: ['friday/alrimi-v3', 'friday/focus-notifications', 'friday/ui-polish-33', 'friday/alrimi-34', 'friday/connect-35', 'friday/share-link-36']
+    branches: ['friday/alrimi-v3', 'friday/focus-notifications', 'friday/ui-polish-33', 'friday/alrimi-34', 'friday/connect-35', 'friday/share-link-36', 'friday/modules-37']
   workflow_dispatch:
 permissions:
   contents: read
