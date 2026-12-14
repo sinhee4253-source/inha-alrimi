@@ -1,7 +1,7 @@
 name: V3 development verification
 on:
   push:
-    branches: ['friday/alrimi-v3', 'friday/focus-notifications']
+    branches: ['friday/alrimi-v3', 'friday/focus-notifications', 'friday/ui-polish-33']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
           node sync/test/notices.test.js
           node --input-type=module -e "import fs from 'node:fs'; for(const m of fs.readFileSync('index.html','utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);"
       - name: Live public data read-only smoke test
-        if: github.ref_name != 'friday/focus-notifications'
+        if: github.ref_name == 'friday/alrimi-v3'
         run: |
           mkdir -p /tmp/alrimi-check
           timeout 120s node sync/scripts/classes.js /tmp/alrimi-check/classes.json || true
