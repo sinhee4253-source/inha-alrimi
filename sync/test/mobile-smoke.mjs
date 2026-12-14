@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser=await chromium.launch({headless:true});
 try{
-  const context=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true});
+  const context=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -40,6 +40,40 @@ try{
   await page.locator('#t-more [data-go="settings"]').first().click();
   await page.locator('[data-v2-pref="theme"]').selectOption('dark');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+
+  await go('timer');
+  await page.locator('#focus-min').fill('7');
+  await page.locator('#tsub').fill('수학');
+  await page.locator('[data-t="start"]').click();
+  assert.equal(await page.locator('#focus-min').isDisabled(),true);
+  await page.locator('[data-t="pause"]').click();
+  assert.equal(await page.locator('[data-t="resume"]').count(),1);
+  await go('home');
+  await go('timer');
+  assert.equal(await page.locator('#tsub').inputValue(),'수학');
+  await page.locator('[data-t="resume"]').click();
+  await page.evaluate(()=>{
+    const key='inha17.v1.timer',t=JSON.parse(localStorage.getItem(key));
+    t.startedAt=Date.now()-8*60000;t.acc=0;
+    localStorage.setItem(key,JSON.stringify(t));
+  });
+  await page.reload();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('inha17.v1.study')||'[]').some(x=>x.subject==='수학'&&x.minutes===7));
+  await page.reload();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('inha17.v1.study')||'[]').filter(x=>x.subject==='수학'&&x.minutes===7).length),1);
+  const date=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+  const change={key:'test-change',date,period:2,kind:'diff',before:{subject:'수학',teacher:'A'},after:{subject:'영어',teacher:'B'},detectedAt:new Date().toISOString()};
+  await page.route('**/data/official.json?*',r=>r.fulfill({json:{docs:{'official/changes':{items:[change, {...change,key:'source-change',kind:'source'}]}}}}));
+  const received=page.waitForResponse(r=>r.url().includes('/data/official.json?')&&r.ok());
+  await page.reload();
+  await received;
+  await go('more');
+  await page.locator('#t-more [data-go="inbox"]').first().click();
+  await page.waitForFunction(()=>document.querySelector('#t-inbox')?.textContent.includes('수학 · A → 영어 · B'));
+  assert.equal(await page.locator('#t-inbox [data-chg-read]:not([data-chg-read="all"])').count(),1);
+  await page.locator('#t-inbox [data-chg-read="all"]').click();
+  assert.match(await page.locator('#t-inbox').innerText(),/읽지 않은 알림 0건/);
+  console.log('Focus timer persistence, idempotent study logging and change inbox passed');
   assert.deepEqual(errors,[]);
   console.log('Mobile navigation, draft, saved task, exam progress, search and theme passed');
 }finally{await browser.close()}
