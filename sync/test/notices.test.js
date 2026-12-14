@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { parseBoard, boards } from '../scripts/notices.js';
+const mock='<table><tr><th>번호</th><th>제목</th></tr><tr><td>100</td><td><a href="/boardCnts/view.do?boardID=221208&amp;boardSeq=100">테스트 공지</a></td><td>비공개</td><td>4</td><td>2026-12-14</td></tr><tr><td>공지</td><td><a href="https://example.org">고정 글</a></td><td>비공개</td><td>1</td><td>2026-12-13</td></tr></table>';
+const result=parseBoard(mock,boards.notice);
+assert.equal(result.length,2);
+assert.equal(result[0].date,'2026-12-14');
+assert.equal(result[0].title,'테스트 공지');
+assert.equal(result[0].url.startsWith('https://inha.icehs.kr/boardCnts/view.do'),true);
+assert.equal(result[1].pinned,true);
+assert.equal(result[1].url,boards.notice);
+assert.equal('author' in result[0],false);
+assert.throws(()=>parseBoard('<html>로그인</html>',boards.notice));
+console.log('Notice parser assertions passed');

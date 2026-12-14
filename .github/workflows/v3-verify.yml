@@ -1,0 +1,45 @@
+name: V3 development verification
+on:
+  push:
+    branches: ['friday/alrimi-v3']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: sync/package-lock.json
+      - run: npm ci
+        working-directory: sync
+      - name: JavaScript syntax and notice parser
+        run: |
+          node --check sw.js
+          node --check sync/scripts/classes.js
+          node --check sync/scripts/notices.js
+          node sync/test/notices.test.js
+          node --input-type=module -e "import fs from 'node:fs'; for(const m of fs.readFileSync('index.html','utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);"
+      - name: Live public data read-only smoke test
+        run: |
+          mkdir -p /tmp/alrimi-check
+          timeout 120s node sync/scripts/classes.js /tmp/alrimi-check/classes.json || true
+          timeout 60s node sync/scripts/notices.js /tmp/alrimi-check/notices.json || true
+          node --input-type=module -e "import fs from 'node:fs';let bad=false;try{const c=JSON.parse(fs.readFileSync('/tmp/alrimi-check/classes.json'));const n=Object.values(c.classes||{}).filter(x=>Object.keys(x.weeks||{}).length).length;console.log('Classes with data:',n);if(n<1)bad=true}catch{bad=true}try{const d=JSON.parse(fs.readFileSync('/tmp/alrimi-check/notices.json'));for(const k of ['notice','letter']){const b=d.boards[k];console.log(k,b?.status,b?.items?.length);if(b?.status!=='ok'||!b.items.length)bad=true}}catch{bad=true}if(bad)process.exitCode=1;"
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium --with-deps
+        working-directory: sync
+      - name: Mobile browser regression test
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/alrimi-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/index.html > /dev/null && break; sleep 1; done
+          node sync/test/mobile-smoke.mjs
