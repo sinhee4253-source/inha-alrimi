@@ -21,8 +21,9 @@ final class SchoolData {
   final boolean fresh;
   Day(String date,String klass,String lessons,String status,String signature,String fetched,boolean fresh){this.date=date;this.klass=klass;this.lessons=lessons;this.status=status;this.signature=signature;this.fetched=fetched;this.fresh=fresh;}
  }
- static JSONObject read() throws Exception {
-  HttpURLConnection conn=(HttpURLConnection)new URL(ROOT+"data/classes.json").openConnection();
+ static JSONObject read() throws Exception {return readFile("classes");}
+ static JSONObject readFile(String name) throws Exception {
+  HttpURLConnection conn=(HttpURLConnection)new URL(ROOT+"data/"+name+".json").openConnection();
   conn.setConnectTimeout(12000);conn.setReadTimeout(12000);conn.setInstanceFollowRedirects(false);
   try{
    if(conn.getResponseCode()!=200)throw new IOException("HTTP "+conn.getResponseCode());
