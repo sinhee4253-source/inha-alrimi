@@ -28,8 +28,8 @@ for n in E.parse('/tmp/inha-ui.xml').iter('node'):
 else:
     raise SystemExit("Missing UI label: "+sys.argv[1])
 PY
-)
-  adb shell input tap $xy
+) || return 1
+  adb shell input tap $xy || return 1
   sleep 2
 }
 mkdir -p android/test-output
