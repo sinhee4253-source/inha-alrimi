@@ -91,9 +91,9 @@ public class MainActivity extends Activity {
  void life(){LinearLayout page=scroll();LinearLayout plan=card(page);heading(plan,"나의 학교생활");
  lifeRow(plan,"플래너","과제 · 수행평가 · 시험 · 준비물","todo");rule(plan);lifeRow(plan,"학습 기록","집중 타이머 · 공부 시간","timer");rule(plan);lifeRow(plan,"메모","개인 기록과 아이디어","memo");
  LinearLayout school=card(page);heading(school,"학교 정보");
- lifeRow(school,"학사일정","학교 행사와 개인 일정","cal");rule(school);lifeRow(school,"시간표 변경 기록","변경 전후 수업 확인","chg");rule(school);lifeRow(school,"알림 센터","마감과 시간표 변경","inbox");
+ lifeRow(school,"학교 전체 정보","급식 · 주간 시간표 · 학사 정보","tt");rule(school);lifeRow(school,"학사일정","학교 행사와 개인 일정","cal");rule(school);lifeRow(school,"시간표 변경 기록","변경 전후 수업 확인","chg");rule(school);lifeRow(school,"알림 센터","마감과 시간표 변경","inbox");
  LinearLayout tools=card(page);heading(tools,"도구");
- lifeRow(tools,"연결 및 공유","친구에게 선택한 기록 공유","connect");rule(tools);lifeRow(tools,"검색","기존 기록 찾기","search");rule(tools);lifeRow(tools,"전체 기능","기존 홈 · 확장 기능 · 백업 설정","home");
+ lifeRow(tools,"연결 및 공유","친구에게 선택한 기록 공유","connect");rule(tools);lifeRow(tools,"검색","기존 기록 찾기","search");rule(tools);lifeRow(tools,"기존 홈","개인화한 홈 화면","home");rule(tools);lifeRow(tools,"전체 기능","확장 기능 · 백업 설정 · 기타 기능","more");
  }
  void openLife(String tab){pendingWebTab=tab;show("web");}
  void openWebTab(){if(web==null||!webReady)return;String url=web.getUrl();if(url==null||!url.startsWith(SchoolData.ROOT))return;
