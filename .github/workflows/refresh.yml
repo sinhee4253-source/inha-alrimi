@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'sync/scripts/notices.js'
       - 'sync/scripts/classes.js'
       - 'sync/scripts/pages.js'
       - 'sync/server/comcigan.js'
@@ -32,8 +33,9 @@ jobs:
         env:
           DATA_DIR: ${{ github.workspace }}/sync/state
         run: |
-          node sync/scripts/pages.js data/official.json
+          node sync/scripts/pages.js data/official.json || echo '기본 자료 수집 실패 — 기존 자료 유지'
           timeout 120s node sync/scripts/classes.js data/classes.json || echo '학급별 수집 실패 — 기존 자료 유지'
+          timeout 60s node sync/scripts/notices.js data/notices.json || echo '공지 수집 실패 — 기존 자료 유지'
       - name: 바뀐 것만 저장
         run: |
           git add data sync/state
