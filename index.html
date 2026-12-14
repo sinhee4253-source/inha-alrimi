@@ -674,7 +674,8 @@ function nextSchool34(){
   const ws=addDays(date,1-wdOf(date)),w=weekData(ws),d=w.days.find(x=>x.date===date);
   if(!w.ok||!d||d.lessons.every(l=>l.status==='missing'))return {date,known:false,subjects:[]};
   const subjects=[...new Set(d.lessons.filter(l=>l.status==='lesson').map(l=>l.subject).filter(Boolean))];
-  if(subjects.length)return {date,known:true,subjects};
+  if(subjects.length)return {date,known:!d.lessons.some(l=>l.status==='missing'),subjects};
+  if(d.lessons.some(l=>l.status==='missing'))return {date,known:false,subjects:[]};
  }
  return null;
 }
@@ -683,7 +684,7 @@ function nextPrep34(){
  const d=nextSchool34();if(!d)return card('다음 등교 준비','<p class="mu">확인 가능한 다음 수업 없음</p>');
  const supplies=extras.supplies.filter(x=>!x.done&&((x.date&&x.date<=d.date)||(!x.date&&(!x.subject||d.subjects.some(y=>norm34(y)===norm34(x.subject))))));
  const tasks=ordered3().filter(x=>isYmd(x.due)&&x.due<=d.date);
- return card('다음 등교 준비','<p class="mu">'+esc(kdate(d.date))+' · '+(d.known?esc(d.subjects.join(' · ')):'시간표 미수신')+'</p>'+
+ return card('다음 등교 준비','<p class="mu">'+esc(kdate(d.date))+' · '+(d.known?esc(d.subjects.join(' · ')):'시간표 일부 또는 전체 미수신')+'</p>'+
  (supplies.map(x=>'<label class="prep34"><input type="checkbox" data-v2-supply="'+esc(x.id)+'"><span>'+esc(x.title)+'<small>'+esc([x.subject,x.date].filter(Boolean).join(' · '))+'</small></span></label>').join('')||'<p class="mu">등록된 준비물 없음</p>')+
  (tasks.length?'<h3>마감 예정</h3>'+tasks.slice(0,5).map(taskRow).join(''):'')+'<div class="v3links"><button class="btn" data-go="todo" data-planner="supplies">준비물 추가</button></div>');
 }
@@ -765,7 +766,7 @@ document.addEventListener('submit',ev=>{
   const k=f.dataset.form,v=Object.fromEntries(new FormData(f));for(const x in v)v[x]=String(v[x]).trim();
   const now=new Date().toISOString(),prev=S.edit[k]?S.items[k].find(x=>x.id===S.edit[k]):null;
   let item;
-  if(k==='tasks')item={id:prev?.id||uid(),title:v.title,subject:v.subject,due:isYmd(v.due)?v.due:'',type:v.type==='perf'?'perf':'hw',pri:PRI[v.pri]?v.pri:'n',done:prev?.done||false,createdAt:prev?.createdAt||now,updatedAt:now};
+  if(k==='tasks')item={id:prev?.id||uid(),title:v.title,subject:v.subject,due:isYmd(v.due)?v.due:'',type:v.type==='perf'?'perf':'hw',stage34:prev?.stage34||0,pri:PRI[v.pri]?v.pri:'n',done:prev?.done||false,createdAt:prev?.createdAt||now,updatedAt:now};
   else if(k==='events'){if(!isYmd(v.date))return;item={id:prev?.id||uid(),title:v.title,date:v.date,memo:v.memo,createdAt:prev?.createdAt||now,updatedAt:now};S.calSel=v.date}
   else if(k==='notes')item={id:prev?.id||uid(),cat:CAT[v.cat]?v.cat:'etc',title:v.title,body:v.body,date:isYmd(v.date)?v.date:'',createdAt:prev?.createdAt||now,updatedAt:now};
   else if(k==='study'){const m=Math.round(+v.minutes);if(!isYmd(v.date)||!(m>0))return;item={id:'m'+uid(),date:v.date,minutes:m,subject:v.subject,endedAt:now,via:'manual'}}
