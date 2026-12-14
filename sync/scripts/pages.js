@@ -10,7 +10,9 @@ const neisAge = Math.min(...['official/meals', ...Object.keys(prev.docs).filter(
 const needNeis = !(Date.now() - neisAge < 6 * 3600e3) || process.env.FORCE_NEIS === '1';
 const res = JSON.parse(execFileSync(process.execPath, [new URL('./sync.js', import.meta.url).pathname], { env: { ...process.env, SYNC_NEIS: needNeis ? '1' : '0' }, maxBuffer: 64 << 20 }).toString());
 const docs = { ...res.docs };
-if (!needNeis) for (const [k, v] of Object.entries(prev.docs)) if (k === 'official/meals' || k.startsWith('official/schedule-')) docs[k] ??= v;
+// Preserve last successful NEIS document when refresh fails; original fetchedAt remains visible.
+for (const [k, v] of Object.entries(prev.docs)) if (k === 'official/meals' || k.startsWith('official/schedule-')) docs[k] ??= v;
+if (needNeis) for (const [k,v] of Object.entries(docs)) if ((k==='official/meals'||k.startsWith('official/schedule-')) && !res.docs[k]) docs[k]={...v,stale:true};
 const thisYm = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
 for (const k of Object.keys(docs)) if (k.startsWith('official/schedule-') && k.slice(-7) < thisYm) delete docs[k];
 const strip = (d) => JSON.stringify(d, (k, v) => (k === 'checkedAt' || k === 'updatedAt' || k === 'fetchedAt' ? undefined : v));

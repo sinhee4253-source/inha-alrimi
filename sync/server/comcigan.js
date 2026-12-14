@@ -9,7 +9,7 @@ import { isYmd, isHHmm, addDays, weekDates, computedWeekStart, WEEKDAYS_KO } fro
 // 컴시간은 http://comci.net:4082 (일반 HTTP)이다. HTTPS CONNECT만 받는 프록시 뒤에서는
 // HTTP 요청도 CONNECT 터널로 보내야 한다. HTTPS_PROXY가 있을 때만 적용 (Replit 등 프록시 없는 곳은 그대로).
 let proxyReady = false;
-async function setupProxy() {
+export async function setupProxy() {
   if (proxyReady) return; proxyReady = true;
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
   if (!proxy) return;
