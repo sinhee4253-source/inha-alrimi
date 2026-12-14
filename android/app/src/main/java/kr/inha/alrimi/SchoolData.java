@@ -79,7 +79,8 @@ final class SchoolData {
   nm.notify(40,new Notification.Builder(c,"changes").setSmallIcon(R.drawable.ic_school).setContentTitle("오늘 시간표가 변경됐어요").setContentText("알리미에서 변경된 수업을 확인하세요.").setContentIntent(pi).setAutoCancel(true).build());
  }
  static void schedule(Context c){
-  JobScheduler js=c.getSystemService(JobScheduler.class);if(js.getPendingJob(JOB)!=null)return;
-  js.schedule(new JobInfo.Builder(JOB,new ComponentName(c,RefreshJob.class)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(30*60*1000L).setPersisted(true).build());
+  try { JobScheduler js=c.getSystemService(JobScheduler.class);if(js==null||js.getPendingJob(JOB)!=null)return;
+  int result=js.schedule(new JobInfo.Builder(JOB,new ComponentName(c,RefreshJob.class)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(30*60*1000L).setPersisted(true).build());if(result!=JobScheduler.RESULT_SUCCESS)android.util.Log.w("InhaAlrimi","Background refresh not scheduled");
+  }catch(SecurityException|IllegalStateException|IllegalArgumentException e){android.util.Log.w("InhaAlrimi","Background refresh unavailable; foreground remains usable",e);}
  }
 }
