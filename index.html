@@ -216,7 +216,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const $=id=>document.getElementById(id);
 
 /* ===== 버전·새 소식 ===== */
-const APP_VERSION='3.1';
+const APP_VERSION='3.2-dev';
 const NEWS=[
 ['3.1','2026-12-14',['집중 시간 직접 설정 및 중간 기록','시간표 변동 읽지 않은 알림·이전/변경 과목 표시','시간표 변동 알림 권한과 중복 방지 개선']],
 ['3.0','2026-12-14',['홈과 메뉴 재구성','학습 우선순위와 시험 진척도','통합 검색 및 알림 센터','입력 중 자동 갱신 보호']],
@@ -607,8 +607,72 @@ const unread31=()=>{const seen=read31();return changes31().filter(x=>!seen.has(x
 function markChanges31(keys){const seen=read31();keys.forEach(k=>seen.add(k));lsSet('change.read',[...seen].slice(-1500))}
 function changeInbox31(){
  const seen=read31(),all=changes31();
- return card('시간표 변동 · '+pref.grade+'학년 '+pref.room+'반','<div class="row"><b>읽지 않은 알림 '+unread31().length+'건</b><button class="btn sm" data-chg-read="all">모두 읽음</button></div><p class="st">현재부터 14일 이내 · 기기 알림은 앱이 실행 중이고 권한이 허용된 경우에만 가능해요.</p><button class="btn" data-change-enable="1">'+(pref.notifyChanges?'변동 알림 권한 확인':'변동 알림 켜기')+'</button>'+ (all.map((x,i)=>'<div class="it"><div class="tx"><b>'+esc(kdate(x.date))+' '+x.period+'교시'+(!seen.has(x.noticeKey)?' · 새 알림':'')+'</b><p>'+esc(changeLabel31(x.before))+' → '+esc(changeLabel31(x.after))+'</p><p>확인 '+esc(kts(x.detectedAt))+'</p></div><button class="btn sm" data-chg-read="'+esc(x.noticeKey)+'" '+(seen.has(x.noticeKey)?'disabled':'')+'>읽음</button></div>').join('')||'<p class="mu">수신된 변동 기록이 없어요.</p>'));
+ return card('시간표 변동 · '+pref.grade+'학년 '+pref.room+'반','<div class="row"><b>읽지 않은 알림 '+unread31().length+'건</b><button class="btn sm" data-chg-read="all">모두 읽음</button></div><p class="st">현재부터 14일 이내 · 백그라운드 알림은 별도 서버 구독이 필요해요.</p><button class="btn" data-change-enable="1">'+(pref.notifyChanges?'변동 알림 권한 확인':'변동 알림 켜기')+'</button>'+ (all.map((x,i)=>'<div class="it"><div class="tx"><b>'+esc(kdate(x.date))+' '+x.period+'교시'+(!seen.has(x.noticeKey)?' · 새 알림':'')+'</b><p>'+esc(changeLabel31(x.before))+' → '+esc(changeLabel31(x.after))+'</p><p>확인 '+esc(kts(x.detectedAt))+'</p></div><button class="btn sm" data-chg-read="'+esc(x.noticeKey)+'" '+(seen.has(x.noticeKey)?'disabled':'')+'>읽음</button></div>').join('')||'<p class="mu">수신된 변동 기록이 없어요.</p>'));
 }
+
+// Background push is opt-in, requires a deployed HTTPS backend.
+let pushConfig32=null,pushBusy32=false,pushStatus32='서버 미연결';
+let pushLocal32=lsGet('push32')||null;
+function token32(){const bytes=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function keyBytes32(s){const raw=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+function validBase32(v){try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?u.href.replace(/\/$/,''):null}catch{return null}}
+async function api32(path,method='GET',token=null,body=null){
+ const headers={};if(token)headers.Authorization='Bearer '+token;if(body)headers['Content-Type']='application/json';
+ const r=await fetch(pushConfig32+path,{method,headers,body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error('서버 응답 '+r.status);return r.json();
+}
+async function initPush32(){
+ try{
+  const r=await fetch('data/push-config.json',{cache:'no-store'});if(!r.ok)throw Error();
+  const cfg=await r.json();pushConfig32=validBase32(cfg.server);
+  if(!pushConfig32)throw Error();
+  const health=await api32('/health');
+  if(health.ok!==true)throw Error();
+  pushStatus32='연결됨 · 구독하지 않음';
+  if(pushLocal32?.base===pushConfig32){
+   try{const saved=await api32('/subscription','GET',pushLocal32.token);const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager?.getSubscription();if(saved.cls===classKey31()&&sub){pushStatus32='백그라운드 구독 등록됨';if(Date.now()-(pushLocal32.touched||0)>86400000){await api32('/subscription','POST',pushLocal32.token,{cls:classKey31(),subscription:sub.toJSON()});pushLocal32.touched=Date.now();lsSet('push32',pushLocal32)}}else pushStatus32='구독 다시 연결 필요'}catch{pushStatus32='구독 상태 확인 실패'}
+  }
+ }catch{pushStatus32='서버 미연결'}renderBackground3();
+}
+function pushPanel32(){
+ const active=pushStatus32==='백그라운드 구독 등록됨';
+ return card('앱 종료 후 시간표 변동 알림','<p><b>'+esc(pushStatus32)+'</b></p><p class="mu">현재 선택한 학년·반의 새 시간표 변동만 전송합니다. 서버에는 학급과 푸시 구독 정보만 저장하며, 이름이나 학습 기록을 전송하지 않습니다. 기기 및 브라우저 설정에 따라 수신이 제한될 수 있어요.</p>'+
+ (pushConfig32?'<button class="btn pri" data-push32="enable" '+(pushBusy32||active?'disabled':'')+'>백그라운드 알림 켜기</button>':'<p class="st">별도 푸시 서버 연결 후 활성화할 수 있습니다.</p>')+
+ (pushLocal32?'<button class="btn" data-push32="disable" '+(pushBusy32?'disabled':'')+'>구독 해제</button>':'')+'<button class="btn" data-push32="check">연결 확인</button>');
+}
+async function disablePush32(){
+ const old=pushLocal32,reg=await navigator.serviceWorker?.getRegistration(),sub=await reg?.pushManager?.getSubscription();
+ if(sub&&!await sub.unsubscribe())throw Error('기기 구독 해제 실패');
+ if(old&&old.base===pushConfig32){try{await api32('/subscription','DELETE',old.token)}catch{}}
+ pushLocal32=null;lsSet('push32',null);pushStatus32=pushConfig32?'연결됨 · 구독하지 않음':'서버 미연결';
+}
+async function enablePush32(){
+ if(!pushConfig32||!('PushManager'in window)||!('Notification'in window)||!navigator.serviceWorker)throw Error('이 브라우저 또는 서버에서 푸시를 사용할 수 없어요.');
+ if(await Notification.requestPermission()!=='granted')throw Error('휴대폰 알림 권한이 필요해요.');
+ const reg=await navigator.serviceWorker.getRegistration();
+ if(!reg?.active)throw Error('앱을 다시 실행한 뒤 시도해 주세요.');
+ const {publicKey}=await api32('/key');
+ if(typeof publicKey!=='string'||!/^[A-Za-z0-9_-]{87}$/.test(publicKey))throw Error('서버 키 오류');
+ let sub=await reg.pushManager.getSubscription();
+ if(sub&&(!pushLocal32||pushLocal32.base!==pushConfig32)){await sub.unsubscribe();sub=null}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes32(publicKey)});
+ const token=pushLocal32?.base===pushConfig32?pushLocal32.token:token32();
+ // Keep the token before sending to permit retry after an interrupted request.
+ pushLocal32={base:pushConfig32,token,cls:classKey31(),touched:0};lsSet('push32',pushLocal32);
+ const result=await api32('/subscription','POST',token,{cls:classKey31(),subscription:sub.toJSON()});
+ if(result.cls!==classKey31())throw Error('학급 확인 실패');
+ pushLocal32.touched=Date.now();lsSet('push32',pushLocal32);
+ pushStatus32='백그라운드 구독 등록됨';pref.notifyChanges=true;savePref();
+}
+async function classPush32(){if(!pushLocal32||pushLocal32.cls===classKey31())return;
+ try{await disablePush32();pushStatus32='학급 변경 · 새 학급 알림을 다시 켜 주세요.'}catch{pushStatus32='이전 학급 구독 해제 실패 · 다시 시도해 주세요.'}renderBackground3()}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-push32]');if(!b||pushBusy32)return;
+ pushBusy32=true;
+ try{if(b.dataset.push32==='enable')await enablePush32();else if(b.dataset.push32==='disable')await disablePush32();else await initPush32()}
+ catch(err){pushStatus32='연결 오류 · '+err.message}
+ finally{pushBusy32=false;renderBackground3()}
+});
 let sending31=false;
 async function notifyV2(){
  if(sending31||(!pref.notify&&!pref.notifyChanges)||document.hidden||!('Notification'in window)||Notification.permission!=='granted')return;
@@ -616,7 +680,7 @@ async function notifyV2(){
  try{
  const seen=new Set(lsGet('v2.notified')||[]);
  const candidates=[];
- if(pref.notifyChanges)for(const x of changes31()){
+ if(pref.notifyChanges&&pushStatus32!=='백그라운드 구독 등록됨')for(const x of changes31()){
    const old='change:'+classKey31()+':'+x.key;
    const key='change31:'+x.noticeKey;
    if(seen.has(old)){seen.add(key);continue}
@@ -636,7 +700,7 @@ document.addEventListener('click',async e=>{
  const keys=b.dataset.chgRead==='all'?changes31().map(x=>x.noticeKey):[b.dataset.chgRead].filter(Boolean);
  markChanges31(keys);render();
 });
-document.addEventListener('change',async e=>{const el=e.target,k=el.dataset.v2Pref;if(k&&Object.hasOwn(pref,k)){pref[k]=el.type==='checkbox'?el.checked:el.type==='number'||['grade','room'].includes(k)?+el.value:el.value;if((k==='notify'||k==='notifyChanges')&&pref[k]){if(!('Notification'in window)||await Notification.requestPermission()!=='granted'){pref[k]=false;alert('이 기기에서 알림 권한을 사용할 수 없어요.')}}savePref();if(['grade','room'].includes(k)){if(k==='grade'){const rooms=(allClasses?.published||[]).filter(x=>x.startsWith(pref.grade+'-')).map(x=>+x.split('-')[1]);if(rooms.length&&!rooms.includes(+pref.room)){pref.room=rooms[0];savePref()}}S.sel=null;loadClasses()}render();notifyV2()}if(el.dataset.v2Supply){const x=extras.supplies.find(x=>x.id===el.dataset.v2Supply);if(x){x.done=el.checked;lsSet('v2.extras',extras);render()}}if(el.id==='v2-import'&&el.files?.[0]){try{if(el.files[0].size>5e6)throw Error('파일이 너무 큽니다');const b=JSON.parse(await el.files[0].text());if(b.schema!==2||!b.items||!KINDS.every(k=>Array.isArray(b.items[k])&&b.items[k].every(x=>x&&typeof x.id==='string'&&x.id.length<200)))throw Error('지원하지 않는 백업 형식');if(S.mode!=='local')throw Error('기기 저장 모드에서만 복원 가능');if(!confirm('현재 개인 기록을 백업 내용으로 교체할까요?'))return;for(const k of KINDS){S.items[k]=b.items[k];lsSet(k,S.items[k])}if(b.extras&&['exams','supplies'].every(k=>Array.isArray(b.extras[k])&&b.extras[k].every(x=>x&&typeof x.id==='string'&&typeof x.date==='string'))){extras=b.extras;lsSet('v2.extras',extras)}render();alert('복원 완료')}catch(err){alert('복원 실패: '+err.message)}}});
+document.addEventListener('change',async e=>{const el=e.target,k=el.dataset.v2Pref;if(k&&Object.hasOwn(pref,k)){pref[k]=el.type==='checkbox'?el.checked:el.type==='number'||['grade','room'].includes(k)?+el.value:el.value;if((k==='notify'||k==='notifyChanges')&&pref[k]){if(!('Notification'in window)||await Notification.requestPermission()!=='granted'){pref[k]=false;alert('이 기기에서 알림 권한을 사용할 수 없어요.')}}savePref();if(['grade','room'].includes(k)){if(k==='grade'){const rooms=(allClasses?.published||[]).filter(x=>x.startsWith(pref.grade+'-')).map(x=>+x.split('-')[1]);if(rooms.length&&!rooms.includes(+pref.room)){pref.room=rooms[0];savePref()}}S.sel=null;loadClasses();await classPush32()}if(k==='notifyChanges'&&!pref.notifyChanges&&pushLocal32){try{await disablePush32()}catch{pushStatus32='구독 해제 실패'}}render();notifyV2()}if(el.dataset.v2Supply){const x=extras.supplies.find(x=>x.id===el.dataset.v2Supply);if(x){x.done=el.checked;lsSet('v2.extras',extras);render()}}if(el.id==='v2-import'&&el.files?.[0]){try{if(el.files[0].size>5e6)throw Error('파일이 너무 큽니다');const b=JSON.parse(await el.files[0].text());if(b.schema!==2||!b.items||!KINDS.every(k=>Array.isArray(b.items[k])&&b.items[k].every(x=>x&&typeof x.id==='string'&&x.id.length<200)))throw Error('지원하지 않는 백업 형식');if(S.mode!=='local')throw Error('기기 저장 모드에서만 복원 가능');if(!confirm('현재 개인 기록을 백업 내용으로 교체할까요?'))return;for(const k of KINDS){S.items[k]=b.items[k];lsSet(k,S.items[k])}if(b.extras&&['exams','supplies'].every(k=>Array.isArray(b.extras[k])&&b.extras[k].every(x=>x&&typeof x.id==='string'&&typeof x.date==='string'))){extras=b.extras;lsSet('v2.extras',extras)}render();alert('복원 완료')}catch(err){alert('복원 실패: '+err.message)}}});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-v2-form]');if(!f)return;e.preventDefault();const k=f.dataset.v2Form,v=Object.fromEntries(new FormData(f));if(!['exams','supplies'].includes(k))return;if(k==='exams'&&(!isYmd(v.date)||!v.subject.trim()))return;if(k==='supplies'&&!v.title.trim())return;extras[k].push({...v,id:uid(),done:false});lsSet('v2.extras',extras);render()});
 document.addEventListener('click',async e=>{const x=e.target.closest('[data-v2]')?.dataset.v2;if(!x)return;if(x.startsWith('del:')){const [,k,id]=x.split(':');if(!['exams','supplies'].includes(k)||!confirm('삭제할까요?'))return;extras[k]=extras[k].filter(v=>v.id!==id);lsSet('v2.extras',extras);render()}else if(x==='export'){const b=new Blob([JSON.stringify({schema:2,exportedAt:new Date().toISOString(),items:S.items,extras},null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='inha-alrimi-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}else if(x==='update'){try{const reg=await navigator.serviceWorker?.getRegistration();if(!reg)throw Error('서비스 워커 없음');await reg.update();alert('업데이트 확인 완료. 새 버전이 있으면 앱을 다시 열어 주세요.')}catch(err){alert('확인 실패: '+err.message)}}else if(x==='refresh'){await doRefresh();loadClasses();loadNotices()}});
 setInterval(()=>{if(document.visibilityState==='visible'){notifyV2();if(S.tab==='home')renderBackground3()}},60000);
@@ -653,7 +717,7 @@ function home3(){safe('t-home',()=>{const {w,rows,n,duration,cur,next}=lessonSta
 const hero=cur?'<p class="eb">현재 수업 · '+cur.period+'교시</p><h2>'+esc(cur.subject)+'</h2><p>'+Math.max(0,cur.m+duration-n)+'분 남음</p><div class="bar"><i style="width:'+Math.max(0,Math.min(100,(n-cur.m)/duration*100))+'%"></i></div>': '<p class="eb">수업 상태</p><h2>'+esc(!w.ok?'시간표 미수신':next?'다음 수업 대기':rows.length?'오늘 수업 시간 외':'오늘 등록된 수업 없음')+'</h2>';
 return v3Head('나의 학교생활',pref.grade+'학년 '+pref.room+'반 · '+kdate(today()))+'<div class="v3hero">'+hero+(next?'<p class="mu">다음 '+next.period+'교시 '+esc(next.subject)+' · '+esc(next.start)+'</p>':'')+'<p class="v3status">교시 길이 '+duration+'분 기준 · '+(lc?'마지막 수집 '+esc(kts(lc)):'수집 기록 없음')+'</p>'+go3('inbox','알림 센터'+(unread31().length?' · 새 '+unread31().length+'건':''))+' '+action('refresh','새로고침')+'</div><div class="v3grid">'+tile3('todo',examDate?dday(examDate):'미등록','다가오는 시험','exams')+tile3('todo',p.length+'개','미완료 수행평가','tasks')+tile3('chg',w.ok?changes.length+'건':'미확인','향후 7일 변경 기록')+tile3('timer',study+'분','오늘 공부')+'</div>'+card('오늘 시간표',rows.length?rows.map(l=>'<div class="v3lesson '+(cur?.period===l.period?'now':'')+'"><small>'+l.period+'교시<br>'+esc(l.start||'--')+'</small><b>'+esc(l.subject)+'</b><small>'+ (cur?.period===l.period?'수업 중':isChg(l)?'변경':'')+'</small></div>').join('')+'<div class="v3links">'+go3('tt','주간 시간표')+'</div>':'<p class="mu">받은 수업 자료가 없습니다.</p>')+card('먼저 할 일',tasks.slice(0,4).map(taskRow).join('')||'<p class="mu">미완료 할 일이 없어요.</p>')+ (pref.homePrep?card('준비물',extras.supplies.filter(x=>!x.done).slice(0,3).map(x=>'<p>'+esc(x.title)+' · '+esc(x.date||'날짜 없음')+'</p>').join('')||'<p class="mu">미완료 준비물 없음</p>'):'')+(pref.homeExam&&examDate?card('시험 일정','<b>'+esc(dday(examDate))+'</b> · '+esc(examDate)+' '+'<button class="btn" data-go="todo" data-planner="exams">시험범위 관리</button>'):'')+mealCard()+(pref.homeNotice?noticeV2():'')})}
 function more3(){safe('t-more',()=>v3Head('더보기','학교생활 도구')+'<div class="v3grid">'+[['cal','학사일정','달력·개인 일정'],['chg','변경 기록','시간표 변경'],['memo','메모','직접 기록'],['inbox','알림','마감·변경'],['settings','설정','백업·화면·학급'],['search','검색','기록 찾기']].map(x=>tile3(...x)).join('')+'</div>'+card('데이터 상태','<p>앱 버전 '+esc(APP_VERSION)+'</p><p>전체 학급 자료: '+esc(allClasses?Object.keys(allClasses.classes||{}).length+'개 학급':classError||'아직 미수신')+'</p><p class="mu">시간표와 나이스는 서로 별도로 수집됩니다. '+esc(selectedTT()?.status||'미수신')+'</p>'+go3('settings','설정 및 백업')))}
-function inbox3(){safe('t-inbox',()=>v3Head('알림 센터','시간표 변동 · 마감')+changeInbox31()+card('다가오는 마감',ordered3().filter(x=>isYmd(x.due)&&dayDiff(x.due)<=7).map(taskRow).join('')||'<p class="mu">마감 임박 항목 없음</p>')+noticeV2())}
+function inbox3(){safe('t-inbox',()=>v3Head('알림 센터','시간표 변동 · 마감')+pushPanel32()+changeInbox31()+card('다가오는 마감',ordered3().filter(x=>isYmd(x.due)&&dayDiff(x.due)<=7).map(taskRow).join('')||'<p class="mu">마감 임박 항목 없음</p>')+noticeV2())}
 let query3='';
 function searchResults3(){const q=query3.trim().toLowerCase();if(!q)return '<p class="mu">과목, 제목, 내용 또는 날짜를 검색하세요.</p>';const groups=[['tasks','todo','할 일'],['events','cal','일정'],['notes','memo','메모'],['study','timer','공부']];const matches=[];for(const [key,tab,label]of groups)for(const x of S.items[key])if([x.title,x.subject,x.body,x.memo,x.date,x.due].some(v=>String(v||'').toLowerCase().includes(q)))matches.push({tab,planner:tab==='todo'?'tasks':'',label,title:x.title||x.subject||'공부 기록',sub:x.date||x.due||''});for(const x of extras.exams)if([x.subject,x.scope,x.date].some(v=>String(v||'').toLowerCase().includes(q)))matches.push({tab:'todo',planner:'exams',label:'시험',title:x.subject,sub:x.scope});for(const x of extras.supplies)if(String(x.title||'').toLowerCase().includes(q))matches.push({tab:'todo',planner:'supplies',label:'준비물',title:x.title,sub:x.date});return matches.slice(0,100).map(x=>'<button class="btn v3result" data-go="'+x.tab+'"'+(x.planner?' data-planner="'+x.planner+'"':'')+'><b>'+esc(x.title)+'</b> · '+esc(x.label)+'<br><small>'+esc(x.sub)+'</small></button>').join('')||'<p class="mu">검색 결과 없음</p>'}
 function search3(){safe('t-search',()=>v3Head('통합 검색','내 기기 기록')+card('검색','<input class="v3search" id="v3-query" value="'+esc(query3)+'" placeholder="검색어"><div id="v3-results">'+searchResults3()+'</div>'))}
@@ -740,7 +804,7 @@ function watchMonth(ym){
   db.doc('official/schedule-'+ym).onSnapshot(s=>{S.official.sched[ym]=s.exists?s.data():(s.metadata.fromCache?S.official.sched[ym]:null);renderBackground3()},()=>{S.official.sched[ym]=null;renderBackground3()});
 }
 function noDb(msg){S.mode='local';for(const k of['tt','chg','meals'])if(S.official[k]===undefined)S.official[k]=null;const t=today().slice(0,7);for(const ym of[t,addMonths(t,1),S.calMonth])if(S.official.sched[ym]===undefined)S.official.sched[ym]=null;setSync(msg,true);render()}
-loadLocal();tFinishIfDue();render();loadClasses();loadNotices();
+loadLocal();tFinishIfDue();render();loadClasses();loadNotices();initPush32();
 if(lsGet('seenVersion')!==APP_VERSION)showNews(false);
 function openInbox31(){document.querySelector('nav [data-go="more"]')?.click();document.querySelector('#t-more [data-go="inbox"]')?.click()}
 if(location.hash==='#inbox'){openInbox31();history.replaceState(null,'',location.pathname+location.search)}
