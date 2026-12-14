@@ -3,6 +3,13 @@ on:
   schedule:
     - cron: '3,13,23,33,43,53 * * * *'   # 10분마다 (GitHub 사정으로 몇 분 늦어질 수 있음)
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'sync/scripts/classes.js'
+      - 'sync/scripts/pages.js'
+      - 'sync/server/comcigan.js'
+      - '.github/workflows/refresh.yml'
 permissions:
   contents: write
 concurrency:
