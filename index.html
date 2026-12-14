@@ -166,6 +166,7 @@ nav.bn{background:var(--card);backdrop-filter:none;grid-template-columns:repeat(
 .tab,.tab:not([hidden]){animation:none}
 @media(min-width:720px){nav.bn{left:50%;right:auto;width:680px;transform:translateX(-50%);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0}}
 .prep34{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.prep34 input,.it input[data-v2-supply]{width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--green)}.prep34 small{display:block;color:var(--muted);font-size:12px}.it input[data-v3-exam]{width:20px;height:20px;min-height:20px;accent-color:var(--green)}.it label:has(input[data-v3-exam]){display:flex;align-items:center;gap:8px;padding:5px 0}.it select[data-perf-stage34]{margin-top:3px}
+.sharelist35{max-height:300px;overflow:auto;margin:12px 0;border-top:1px solid var(--line)}#t-connect .card>.btn{margin-top:8px}#t-connect textarea{min-height:100px;font-size:14px;word-break:break-all}#t-connect .prep34 span{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -178,7 +179,7 @@ nav.bn{background:var(--card);backdrop-filter:none;grid-template-columns:repeat(
   <section class="tab" id="t-cal" hidden></section>
   <section class="tab" id="t-timer" hidden></section>
   <section class="tab" id="t-memo" hidden></section>
-<section class="tab" id="t-settings" hidden></section><section class="tab" id="t-more" hidden></section><section class="tab" id="t-search" hidden></section><section class="tab" id="t-inbox" hidden></section>
+<section class="tab" id="t-settings" hidden></section><section class="tab" id="t-more" hidden></section><section class="tab" id="t-search" hidden></section><section class="tab" id="t-inbox" hidden></section><section class="tab" id="t-connect" hidden></section>
 </main>
 <nav class="bn" aria-label="메뉴">
 <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11H3zM9 21v-8h6v8"/></svg>홈</button>
@@ -234,8 +235,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const $=id=>document.getElementById(id);
 
 /* ===== 버전·새 소식 ===== */
-const APP_VERSION='3.4';
+const APP_VERSION='3.5';
 const NEWS=[
+['3.5','2026-12-15',['선택한 과제·준비물·시험 일정 공유','받은 공유 코드 미리보기 및 선택 추가','다른 앱 바로가기 연결']],
 ['3.4','2026-12-15',['수업·쉬는 시간·다음 수업 안내','다음 등교일 준비물 및 과제 연동','수행평가 진행 단계와 시험 준비율','설정 포함 백업 및 학년별 일정 개선']],
 ['3.3','2026-12-15',['홈·시간표·메뉴 디자인 정리','앱 설치 안내와 설정 개선','기존 개인 기록 및 기능 유지']],
 ['3.1','2026-12-14',['집중 시간 직접 설정 및 중간 기록','시간표 변동 읽지 않은 알림·이전/변경 과목 표시','시간표 변동 알림 권한과 중복 방지 개선']],
@@ -696,7 +698,7 @@ function home3(){safe('t-home',()=>{const {w,d,rows,n,duration,cur,next,end,firs
 const remaining=cur?Math.max(0,end(cur)-n):0,partial=d?.lessons?.some(l=>l.status==='missing');
 const hero=cur?'<p class="eb">현재 수업 · '+cur.period+'교시</p><h2>'+esc(cur.subject)+'</h2><p>'+remaining+'분 남음</p><div class="bar"><i style="width:'+Math.max(0,Math.min(100,(n-cur.m)/Math.max(1,end(cur)-cur.m)*100))+'%"></i></div>': '<p class="eb">수업 상태</p><h2>'+esc(!w.ok||(!rows.length&&partial)?'시간표 미수신':next?(first&&n<first.m?'수업 시작 전':'쉬는 시간'):last&&n>=end(last)?'오늘 수업 종료':rows.length?'수업 시간 외':'등록된 수업 없음')+'</h2>';
 return v3Head('인하부고 알리미',pref.grade+'학년 '+pref.room+'반 · '+kdate(today()))+'<div class="v3hero">'+hero+(next?'<p class="mu">다음 '+next.period+'교시 '+esc(next.subject)+' · '+esc(next.start)+(cur?'':' · '+Math.max(0,next.m-n)+'분 후')+'</p>':'')+(last&&n<end(last)&&!partial?'<p class="mu">마지막 수업 종료까지 약 '+(end(last)-n)+'분</p>':'')+'<p class="v3status">교시 길이 '+duration+'분 기준 · '+(lc?'마지막 수집 '+esc(kts(lc)):'수집 기록 없음')+'</p>'+go3('inbox','알림 센터'+(unread31().length?' · 새 '+unread31().length+'건':''))+' '+action('refresh','새로고침')+'</div><div class="v3grid">'+tile3('todo',examDate?dday(examDate):'미등록','다가오는 시험','exams')+tile3('todo',p.length+'개','미완료 수행평가','tasks')+tile3('chg',w.ok?changes.length+'건':'미확인','향후 7일 변경 기록')+tile3('timer',study+'분','오늘 학습')+'</div>'+card('오늘 시간표',rows.length?rows.map(l=>'<div class="v3lesson '+(cur?.period===l.period?'now':'')+'"><small>'+l.period+'교시<br>'+esc(l.start||'--')+'</small><b>'+esc(l.subject)+'</b><small>'+ (cur?.period===l.period?'수업 중':isChg(l)?'변경':'')+'</small></div>').join('')+'<div class="v3links">'+go3('tt','주간 시간표')+'</div>':'<p class="mu">'+(w.ok&&!partial?'등록된 수업 없음':'시간표 미수신')+'</p>')+card('할 일',tasks.slice(0,4).map(taskRow).join('')||'<p class="mu">남은 할 일 없음</p>')+ (pref.homePrep?nextPrep34():'')+(pref.homeExam&&examDate?card('시험 일정','<b>'+esc(dday(examDate))+'</b> · '+esc(examDate)+examSummary34(examDate)+' '+'<button class="btn" data-go="todo" data-planner="exams">시험범위 관리</button>'):'')+mealCard()+(pref.homeNotice?noticeV2():'')})}
-function more3(){safe('t-more',()=>v3Head('더보기','')+'<div class="v3grid">'+[['cal','학사일정','달력·개인 일정'],['chg','변경 기록','시간표 변경'],['memo','메모','직접 기록'],['inbox','알림','마감·변경'],['settings','설정','백업·화면·학급'],['search','검색','기록 찾기']].map(x=>tile3(...x)).join('')+'</div>'+card('데이터 상태','<p>앱 버전 '+esc(APP_VERSION)+'</p><p>전체 학급 자료: '+esc(allClasses?Object.keys(allClasses.classes||{}).length+'개 학급':classError||'아직 미수신')+'</p><p class="mu">시간표와 나이스는 서로 별도로 수집됩니다. '+esc(selectedTT()?.status||'미수신')+'</p>'+go3('settings','설정 및 백업')))}
+function more3(){safe('t-more',()=>v3Head('더보기','')+'<div class="v3grid">'+[['cal','학사일정','달력·개인 일정'],['chg','변경 기록','시간표 변경'],['memo','메모','직접 기록'],['inbox','알림','마감·변경'],['connect','연결 및 공유','친구에게 일정 전달 · 앱 바로가기'],['settings','설정','백업·화면·학급'],['search','검색','기록 찾기']].map(x=>tile3(...x)).join('')+'</div>'+card('데이터 상태','<p>앱 버전 '+esc(APP_VERSION)+'</p><p>전체 학급 자료: '+esc(allClasses?Object.keys(allClasses.classes||{}).length+'개 학급':classError||'아직 미수신')+'</p><p class="mu">시간표와 나이스는 서로 별도로 수집됩니다. '+esc(selectedTT()?.status||'미수신')+'</p>'+go3('settings','설정 및 백업')))}
 function inbox3(){safe('t-inbox',()=>v3Head('알림 센터','시간표 변동 · 마감')+changeInbox31()+card('다가오는 마감',ordered3().filter(x=>isYmd(x.due)&&dayDiff(x.due)<=7).map(taskRow).join('')||'<p class="mu">마감 임박 항목 없음</p>')+noticeV2())}
 let query3='';
 function searchResults3(){const q=query3.trim().toLowerCase();if(!q)return '<p class="mu">과목, 제목, 내용 또는 날짜를 검색하세요.</p>';const groups=[['tasks','todo','할 일'],['events','cal','일정'],['notes','memo','메모'],['study','timer','공부']];const matches=[];for(const [key,tab,label]of groups)for(const x of S.items[key])if([x.title,x.subject,x.body,x.memo,x.date,x.due].some(v=>String(v||'').toLowerCase().includes(q)))matches.push({tab,planner:tab==='todo'?'tasks':'',label,title:x.title||x.subject||'공부 기록',sub:x.date||x.due||''});for(const x of extras.exams)if([x.subject,x.scope,x.date].some(v=>String(v||'').toLowerCase().includes(q)))matches.push({tab:'todo',planner:'exams',label:'시험',title:x.subject,sub:x.scope});for(const x of extras.supplies)if(String(x.title||'').toLowerCase().includes(q))matches.push({tab:'todo',planner:'supplies',label:'준비물',title:x.title,sub:x.date});return matches.slice(0,100).map(x=>'<button class="btn v3result" data-go="'+x.tab+'"'+(x.planner?' data-planner="'+x.planner+'"':'')+'><b>'+esc(x.title)+'</b> · '+esc(x.label)+'<br><small>'+esc(x.sub)+'</small></button>').join('')||'<p class="mu">검색 결과 없음</p>'}
@@ -727,13 +729,97 @@ function captureDraft3(){const host=$('t-'+S.tab);if(!host)return;for(const f of
 function restoreDraft3(){const host=$('t-'+S.tab);if(!host)return;for(const f of host.querySelectorAll('form[data-form],form[data-v2-form]')){const v=draft3.get(formKey3(f));if(!v||!dirty3.has(formKey3(f)))continue;for(const [k,value]of Object.entries(v)){const el=f.elements.namedItem(k);if(el&&el.type!=='file')el.value=value}}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-cancel]')){const f=e.target.closest('form');const k=formKey3(f);dirty3.delete(k);draft3.delete(k)}if(e.target.closest('[data-go]'))captureDraft3()},true);
 
-const R={home:home3,tt:rTT,chg:rChg,todo:rTodo,cal:rCal,timer:rTimer,memo:rMemo,settings:rSettings,more:more3,search:search3,inbox:inbox3};
+
+/* 선택한 학교생활 정보만 기기 간 전달. 서버로 업로드하지 않음. */
+const shareKinds35={tasks:'과제·수행평가',supplies:'준비물',exams:'시험'};
+const shareState35={selected:new Set(),incoming:[],accepted:new Set(),message:'',input:'',out:''};
+const appLinks35=()=>{const a=lsGet('links35');return Array.isArray(a)?a.slice(0,20):[]};
+const safeAppUrl35=v=>{try{const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password||u.hostname==='localhost'||!u.hostname.includes('.'))return null;return u.href}catch{return null}};
+const shareText35=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
+function cleanShare35(k,x){
+ if(!x||typeof x!=='object'||!Object.hasOwn(shareKinds35,k))return null;
+ const subject=shareText35(x.subject,30),title=shareText35(x.title,80),date=isYmd(x.date)?x.date:'',due=isYmd(x.due)?x.due:'';
+ if(k==='tasks'&&title)return {kind:k,title,subject,due,type:x.type==='perf'?'perf':'hw'};
+ if(k==='supplies'&&title)return {kind:k,title,subject,date};
+ if(k==='exams'&&subject&&date)return {kind:k,subject,date,scope:shareText35(x.scope,1000)};
+ return null;
+}
+function shareRows35(){
+ return [['tasks',S.items.tasks.filter(x=>!x.done)],['supplies',extras.supplies.filter(x=>!x.done)],['exams',extras.exams.filter(x=>x.date>=today())]].flatMap(([kind,rows])=>rows.map(x=>({key:kind+':'+x.id,data:cleanShare35(kind,x)})).filter(x=>x.data)).slice(0,150);
+}
+const shareLabel35=x=>x.kind==='exams'?x.subject:x.title;
+const shareDetail35=x=>[shareKinds35[x.kind],x.kind==='exams'?'':x.subject,x.due||x.date].filter(Boolean).join(' · ');
+function encode35(rows){
+ const bytes=new TextEncoder().encode(JSON.stringify({schema:1,items:rows}));
+ if(bytes.length>16000)throw Error('한 번에 공유할 자료가 너무 많습니다.');
+ return 'INHA1.'+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decode35(raw){
+ const text=raw.trim();if(text.length>22000||!/^INHA1\.[A-Za-z0-9_-]+$/.test(text))throw Error('올바른 공유 코드를 입력하세요.');
+ const bytes=Uint8Array.from(atob(text.slice(6).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ if(bytes.length>16000)throw Error('공유 자료가 너무 큽니다.');
+ const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ if(data.schema!==1||!Array.isArray(data.items)||data.items.length<1||data.items.length>30)throw Error('지원하지 않는 공유 자료입니다.');
+ const rows=data.items.map(x=>cleanShare35(x?.kind,x));if(rows.some(x=>!x))throw Error('잘못된 항목이 포함되어 있습니다.');
+ return [...new Map(rows.map(x=>[JSON.stringify(x),x])).values()];
+}
+function connect35(){safe('t-connect',()=>{
+ const rows=shareRows35(),s=shareState35,links=appLinks35();
+ const pick=rows.map(({key,data:x})=>'<label class="prep34"><input type="checkbox" data-share-pick35="'+esc(key)+'" '+(s.selected.has(key)?'checked':'')+'><span>'+esc(shareLabel35(x))+'<small>'+esc(shareDetail35(x))+'</small></span></label>').join('');
+ const received=s.incoming.map((x,i)=>'<label class="prep34"><input type="checkbox" data-share-accept35="'+i+'" '+(s.accepted.has(i)?'checked':'')+'><span>'+esc(shareLabel35(x))+'<small>'+esc(shareDetail35(x))+'</small>'+(x.scope?'<small>'+esc(x.scope)+'</small>':'')+'</span></label>').join('');
+ return v3Head('연결 및 공유','기기 간 전달 · 앱 바로가기')+'<div class="v3links">'+go3('more','더보기')+'</div>'+
+ card('친구에게 보내기','<p class="mu">공유할 항목을 직접 선택하세요. 이름·학급·메모·공부 기록은 자동으로 포함하지 않습니다. 제목과 시험 범위에 개인정보가 없는지 확인하세요.</p><div class="sharelist35">'+(pick||'<p class="mu">공유할 과제나 준비물, 시험을 먼저 등록하세요.</p>')+'</div><button class="btn pri" data-share35="make">공유 코드 만들기</button>'+(s.out?'<label class="l">공유 코드<textarea readonly id="share-out35">'+esc(s.out)+'</textarea></label><div class="v3links"><button class="btn" data-share35="copy">복사</button><button class="btn" data-share35="send">공유하기</button><button class="btn" data-share35="clear">코드 지우기</button></div>':''))+
+ card('친구에게 받기','<p class="mu">아는 친구에게 받은 코드만 붙여넣으세요. 확인하기 전에는 아무 항목도 추가되지 않습니다.</p><label class="l">받은 코드<textarea id="share-in35" maxlength="22000" placeholder="INHA1.…">'+esc(s.input)+'</textarea></label><button class="btn" data-share35="preview">미리보기</button>'+(received?'<div class="sharelist35">'+received+'</div><button class="btn pri" data-share35="import">선택 항목 추가</button>':'')+'<p class="st" role="status">'+esc(s.message)+'</p>')+
+ card('연결된 앱','<p class="mu">직접 사용하는 앱의 HTTPS 주소를 등록하면 바로 열 수 있습니다. 계정이나 개인 기록은 연동하지 않습니다.</p>'+
+ (links.map(x=>{const url=safeAppUrl35(x.url);return url?'<div class="it"><div class="tx"><b>'+esc(x.name)+'</b><p>'+esc(new URL(url).hostname)+'</p></div><div class="acts"><button class="btn sm" data-link-open35="'+esc(x.id)+'">열기</button><button class="btn sm del" data-link-del35="'+esc(x.id)+'">삭제</button></div></div>':''}).join('')||'<p class="mu">등록된 앱 없음</p>')+
+ '<form class="fm" id="app-link35"><label class="l">앱 이름<input name="name" maxlength="40" required placeholder="예: 자비스"></label><label class="l">앱 주소<input name="url" type="url" maxlength="500" required placeholder="https://"></label><button class="btn pri">앱 추가</button></form>');
+})}
+document.addEventListener('input',e=>{if(e.target.id==='share-in35'){shareState35.input=e.target.value;shareState35.incoming=[];shareState35.accepted.clear()}});
+document.addEventListener('change',e=>{const d=e.target.dataset,s=shareState35;if(d.sharePick35){if(e.target.checked)s.selected.add(d.sharePick35);else s.selected.delete(d.sharePick35);s.out='';const out=$('share-out35');if(out)out.value=''}if(d.shareAccept35!==undefined){const i=Number(d.shareAccept35);if(e.target.checked)s.accepted.add(i);else s.accepted.delete(i)}});
+document.addEventListener('submit',e=>{if(e.target.id!=='app-link35')return;e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),name=shareText35(v.name,40),url=safeAppUrl35(v.url);const rows=appLinks35();if(!name||!url){alert('유효한 앱 이름과 HTTPS 주소를 입력하세요.');return}if(rows.length>=20){alert('최대 20개까지 등록할 수 있습니다.');return}if(rows.some(x=>x.url===url)){alert('이미 등록된 주소입니다.');return}lsSet('links35',[...rows,{id:uid(),name,url}]);render()});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=shareState35;
+ if(d.linkOpen35){const x=appLinks35().find(x=>x.id===d.linkOpen35),u=safeAppUrl35(x?.url);if(u&&confirm(new URL(u).hostname+' 앱을 열까요?'))window.open(u,'_blank','noopener,noreferrer');return}
+ if(d.linkDel35){if(confirm('바로가기를 삭제할까요?')){lsSet('links35',appLinks35().filter(x=>x.id!==d.linkDel35));render()}return}
+ if(!d.share35)return;
+ try{
+  if(d.share35==='make'){
+   const items=shareRows35().filter(x=>s.selected.has(x.key)).map(x=>x.data);
+   if(!items.length||items.length>30)throw Error('1~30개 항목을 선택하세요.');
+   if(!confirm(items.length+'개 항목의 제목·과목·날짜·시험 범위를 공유 코드에 담을까요? 코드를 받은 사람은 내용을 볼 수 있습니다.'))return;
+   s.out=encode35(items);s.message='공유 코드 생성 완료';render();return;
+  }
+  if(d.share35==='clear'){s.out='';render();return}
+  if(d.share35==='copy'||d.share35==='send'){
+   if(!s.out)throw Error('공유 코드를 먼저 생성하세요.');
+   if(d.share35==='send'&&navigator.share){await navigator.share({title:'인하부고 알리미 공유 자료',text:s.out});return}
+   if(navigator.clipboard){await navigator.clipboard.writeText(s.out);alert('공유 코드를 복사했습니다.')}else{$('share-out35')?.select();alert('선택된 코드를 직접 복사하세요.')}return;
+  }
+  if(d.share35==='preview'){
+   s.incoming=[];s.accepted.clear();s.incoming=decode35(s.input);s.message=s.incoming.length+'개 항목 · 추가할 항목을 선택하세요.';render();return;
+  }
+  if(d.share35==='import'){
+   const rows=s.incoming.filter((x,i)=>s.accepted.has(i));if(!rows.length)throw Error('추가할 항목을 선택하세요.');
+   if(!confirm(rows.length+'개 항목을 내 기록에 추가할까요?'))return;
+   let n=0;for(const x of rows){
+    const k=x.kind,existing=k==='tasks'?S.items.tasks:extras[k];
+    if(existing.some(v=>JSON.stringify(cleanShare35(k,v))===JSON.stringify(x)))continue;
+    const {kind,...v}=x,now=new Date().toISOString(),item={...v,id:uid(),done:false};
+    if(k==='tasks'){S.items.tasks.push({...item,pri:'n',createdAt:now,updatedAt:now});lsSet('tasks',S.items.tasks)}
+    else{extras[k].push(item);lsSet('v2.extras',extras)}n++;
+   }
+   s.input='';s.incoming=[];s.accepted.clear();s.message=n+'개 추가 · 중복 '+(rows.length-n)+'개 건너뜀';render();
+  }
+ }catch(err){if(err?.name==='AbortError')return;s.message=err.message||'공유 실패';render();alert(s.message)}
+});
+
+const R={home:home3,tt:rTT,chg:rChg,todo:rTodo,cal:rCal,timer:rTimer,memo:rMemo,settings:rSettings,more:more3,search:search3,inbox:inbox3,connect:connect35};
 function render(){captureDraft3();R[S.tab]();enhance3();restoreDraft3()}
 
 /* ===== 이벤트 ===== */
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button,input[data-toggle],th[data-day]');if(!b)return;const d=b.dataset;
-  if(d.go){if(d.planner)S.planner3=d.planner;S.tab=d.go;document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='t-'+d.go);document.querySelectorAll('nav.bn button').forEach(x=>x.classList.toggle('on',x.dataset.go===d.go||x.dataset.go==='more'&&['settings','search','memo','inbox'].includes(d.go)||x.dataset.go==='tt'&&['cal','chg'].includes(d.go)));S.confirm=null;if(d.go==='cal')watchMonth(S.calMonth);render();scrollTo(0,0);return}
+  if(d.go){if(d.planner)S.planner3=d.planner;S.tab=d.go;document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='t-'+d.go);document.querySelectorAll('nav.bn button').forEach(x=>x.classList.toggle('on',x.dataset.go===d.go||x.dataset.go==='more'&&['settings','search','memo','inbox','connect'].includes(d.go)||x.dataset.go==='tt'&&['cal','chg'].includes(d.go)));S.confirm=null;if(d.go==='cal')watchMonth(S.calMonth);render();scrollTo(0,0);return}
   if(d.wk){const L=weekList(),i=L.indexOf(S.ws);const n=L[Math.max(0,Math.min(L.length-1,(i<0?L.indexOf(weekStartOf(1)):i)+ +d.wk))];if(n){S.ws=n;S.sel=null;render()}}
   else if(d.ws){S.ws=d.ws;S.sel=null;render()}
   else if(d.day){S.sel=d.day;render();if(b.tagName==='BUTTON')$('dd')?.scrollIntoView({behavior:'smooth',block:'start'})}
