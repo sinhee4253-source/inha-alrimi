@@ -27,6 +27,9 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build and lint
         run: gradle -p android :app:assembleDebug :app:lintDebug --stacktrace
+      - name: Report lint diagnostics
+        if: failure()
+        run: cat android/app/build/reports/lint-results-debug.txt || true
       - uses: actions/upload-artifact@v4
         with:
           name: inha-alrimi-4.0-preview
