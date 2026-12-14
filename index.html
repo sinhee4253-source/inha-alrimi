@@ -588,12 +588,21 @@ if(S.tab==='todo'){el.insertAdjacentHTML('afterbegin',v3Head('플래너','마감
 if(S.tab==='timer'){el.insertAdjacentHTML('afterbegin',v3Head('학습','타이머·기록·통계'));el.insertAdjacentHTML('beforeend',statsV2()+examProgress3())}
 if(['settings','memo','cal','chg'].includes(S.tab))el.insertAdjacentHTML('afterbegin','<div class="v3links">'+go3('more','더보기')+go3('home','홈')+'</div>')}
 let deferred3=false;
-function isEditing3(){const e=document.activeElement;return !!(e&&e.closest('.tab')&&e.matches('input,textarea,select,[contenteditable=true]'))}
-function renderBackground3(){if(isEditing3()){deferred3=true;return}render()}
+const dirty3=new Set();
+function formKey3(form){return form?S.tab+':'+(form.dataset.form||form.dataset.v2Form||''):''}
+document.addEventListener('input',e=>{const f=e.target.closest('form[data-form],form[data-v2-form]');if(f)dirty3.add(formKey3(f))},true);
+document.addEventListener('change',e=>{const f=e.target.closest('form[data-form],form[data-v2-form]');if(f)dirty3.add(formKey3(f))},true);
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form],form[data-v2-form]');if(f)dirty3.delete(formKey3(f))},true);
+function isEditing3(){const e=document.activeElement;return [...dirty3].some(k=>k.startsWith(S.tab+':'))||!!(e&&e.closest('.tab')&&e.matches('input,textarea,select,[contenteditable=true]'))}
+function renderBackground3(){if(isEditing3()){deferred3=true;return}deferred3=false;render()}
 document.addEventListener('focusout',()=>{if(deferred3)setTimeout(()=>{if(deferred3&&!isEditing3()){deferred3=false;render()}},150)});
+const draft3=new Map();
+function captureDraft3(){const host=$('t-'+S.tab);if(!host)return;for(const f of host.querySelectorAll('form[data-form],form[data-v2-form]')){const k=formKey3(f);if(dirty3.has(k))draft3.set(k,Object.fromEntries(new FormData(f)))}}
+function restoreDraft3(){const host=$('t-'+S.tab);if(!host)return;for(const f of host.querySelectorAll('form[data-form],form[data-v2-form]')){const v=draft3.get(formKey3(f));if(!v||!dirty3.has(formKey3(f)))continue;for(const [k,value]of Object.entries(v)){const el=f.elements.namedItem(k);if(el&&el.type!=='file')el.value=value}}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cancel]')){const f=e.target.closest('form');const k=formKey3(f);dirty3.delete(k);draft3.delete(k)}if(e.target.closest('[data-go]'))captureDraft3()},true);
 
 const R={home:home3,tt:rTT,chg:rChg,todo:rTodo,cal:rCal,timer:rTimer,memo:rMemo,settings:rSettings,more:more3,search:search3,inbox:inbox3};
-function render(){R[S.tab]();enhance3()}
+function render(){captureDraft3();R[S.tab]();enhance3();restoreDraft3()}
 
 /* ===== 이벤트 ===== */
 document.addEventListener('click',ev=>{
