@@ -59,3 +59,10 @@ jobs:
             console.log('Private subscription API and unsubscribe passed');
           } finally {child.kill();await new Promise(r=>child.once('exit',r));rmSync(dir,{recursive:true,force:true})}
           NODE
+
+      - name: Cloudflare fallback bundle check
+        working-directory: push/cloudflare
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          node --check worker.mjs
+          npm run check
