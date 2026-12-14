@@ -43,6 +43,8 @@ tap_label "지난주"
 tap_label "설정"
 adb exec-out screencap -p > android/test-output/settings.png
 tap_label "학교생활"
+adb exec-out screencap -p > android/test-output/life.png
+tap_label "플래너"
 sleep 5
 adb exec-out screencap -p > android/test-output/web-dialog.png
 # Dismiss first-run version dialog before inspecting the actual legacy home.
@@ -65,7 +67,12 @@ python3 - <<'PY'
 from pathlib import Path
 assert Path('android/test-output/web-dialog.png').read_bytes()!=Path('android/test-output/web.png').read_bytes(), 'Web dialog did not change after tap'
 PY
-tap_label "‹  학교 화면으로 돌아가기"
+tap_label "학교생활"
+adb exec-out screencap -p > android/test-output/life-return.png
+tap_label "학습 기록"
+sleep 3
+adb exec-out screencap -p > android/test-output/study.png
+tap_label "오늘"
 adb shell pidof "$pkg"
 adb logcat -d -b crash | tee /tmp/inha-crashes.txt
 if grep -q "Process: $pkg" /tmp/inha-crashes.txt; then exit 1; fi
