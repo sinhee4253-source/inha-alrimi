@@ -42,8 +42,25 @@ tap_label "학교생활"
 sleep 5
 adb exec-out screencap -p > android/test-output/web-dialog.png
 # Dismiss first-run version dialog before inspecting the actual legacy home.
-tap_label "확인"
+# Older WebView may omit HTML controls from UiAutomator's accessibility dump.
+# This fallback targets the verified first-run dialog button at the emulator screenshot's relative position.
+if ! tap_label "확인"; then
+  xy=$(python3 - <<'PY'
+import struct
+with open('android/test-output/web-dialog.png','rb') as f:
+    h=f.read(24)
+w,h=struct.unpack('>II',h[16:24])
+print(int(w*0.5),int(h*0.83125))
+PY
+)
+  adb shell input tap $xy
+  sleep 2
+fi
 adb exec-out screencap -p > android/test-output/web.png
+python3 - <<'PY'
+from pathlib import Path
+assert Path('android/test-output/web-dialog.png').read_bytes()!=Path('android/test-output/web.png').read_bytes(), 'Web dialog did not change after tap'
+PY
 tap_label "‹  학교 화면으로 돌아가기"
 adb shell pidof "$pkg"
 adb logcat -d -b crash | tee /tmp/inha-crashes.txt
