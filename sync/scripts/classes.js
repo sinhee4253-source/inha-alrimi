@@ -10,6 +10,7 @@ const classes=structuredClone(previous.classes||{});
 const attemptedAt=new Date().toISOString(), failures=[];
 const cutoff=addDays(computedWeekStart(1),-28);
 const published=new Set();
+const attemptedWeeks=new Set();
 let succeeded=0;
 try{
   await setupProxy();
@@ -19,6 +20,7 @@ try{
     try{
       page=await Page.load();
       const raw=await page.data(SCHOOL.comciganCode,week);
+      attemptedWeeks.add(week);
       for(let grade=1;grade<=3;grade++){
         const count=Number(raw['학급수']?.[grade])-Number(raw['가상학급수']?.[grade]||0);
         if(!Number.isInteger(count)||count<1||count>30){failures.push('학년 목록 미수신: '+grade);continue}
@@ -38,16 +40,17 @@ try{
             const fresh=detectChanges(p,snapshots).filter(x=>!known.has(x.key)).map(x=>({...x,detectedAt:attemptedAt,weekStart:p.weekStart}));
             c.items=[...(c.items||[]),...fresh].slice(-300);
             c.weeks[p.weekStart]={source:p.source,fetchedAt:p.fetchedAt,sourceUpdatedAt:p.sourceUpdatedAt,periods:p.periods,days:p.days};
-            c.status='ok';c.reason=null;c.checkedAt=attemptedAt;succeeded++;
-          }catch(e){c.status=Object.keys(c.weeks).length?'stale':'unavailable';c.reason=String(e.message||e);failures.push(key+' week'+week+': '+c.reason)}
+            c.weekStatus??={};c.weekStatus[week]='ok';c.checkedAt=attemptedAt;succeeded++;
+          }catch(e){c.weekStatus??={};c.weekStatus[week]='failed';failures.push(key+' week'+week+': '+String(e.message||e))}
         }
       }
     }catch(e){failures.push('week'+week+': '+String(e.message||e))}
     finally{page?.dispose()}
   }
 }catch(e){failures.push(String(e.message||e))}
-for(const c of Object.values(classes))for(const d of Object.keys(c.weeks||{}))if(d<cutoff)delete c.weeks[d];
-const payload={generatedAt:attemptedAt,status:failures.length?(succeeded?'partial':'stale'):'ok',failures,published:[...published],classes};
-fs.writeFileSync(output,JSON.stringify(payload));
+for(const c of Object.values(classes)){for(const d of Object.keys(c.weeks||{}))if(d<cutoff)delete c.weeks[d];c.weekStatus??={};for(const week of [1,2])if(!attemptedWeeks.has(week))c.weekStatus[week]='failed';c.status=[1,2].every(w=>c.weekStatus[w]==='ok')?'ok':Object.keys(c.weeks||{}).length?'stale':'unavailable';c.reason=c.status==='ok'?null:'일부 주차 최신 자료 미수신 · 저장본 유지';}
+const payload={generatedAt:attemptedAt,status:failures.length?(succeeded?'partial':'stale'):'ok',failures,published:published.size?[...published]:(previous.published||[]),classes};
+const stable=x=>JSON.stringify(x,(k,v)=>['generatedAt','checkedAt','fetchedAt'].includes(k)?undefined:v);
+if(stable(payload)!==stable(previous)||Date.now()-(Date.parse(previous.generatedAt)||0)>50*60e3){const tmp=output+'.tmp';fs.writeFileSync(tmp,JSON.stringify(payload));fs.renameSync(tmp,output)}
 console.log('학급별 자료 성공 '+succeeded+'건, 실패 '+failures.length+'건');
 if(!succeeded)console.warn(failures.join('\n'));
