@@ -34,8 +34,9 @@ try{
   await page.locator('[data-v2-form="supplies"] button').click();
   await go('home');
   await page.waitForFunction(()=>document.querySelector('#t-home')?.textContent.includes('공통 준비물 테스트'));
-  await page.locator('#t-home .prep34 input').first().check();
+  await page.locator('#t-home .prep34 input').first().click();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('inha17.v1.v2.extras')||'{}').supplies?.some(x=>x.title==='공통 준비물 테스트'&&x.done));
+  assert.equal(await page.locator('#t-home .prep34 input').count(),0);
   await go('todo');
   await page.locator('[data-v3-planner="exams"]').click();
   const exam=page.locator('form[data-v2-form="exams"]');
