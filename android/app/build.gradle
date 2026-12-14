@@ -3,11 +3,11 @@ android {
  namespace 'kr.inha.alrimi'
  compileSdk 35
  defaultConfig {
-  applicationId 'kr.inha.alrimi.preview'
+  applicationId 'kr.inha.alrimi.school'
   minSdk 26
   targetSdk 34
-  versionCode 41
-  versionName '4.0.1-preview'
+  versionCode 42
+  versionName '4.0.2-preview'
  }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
