@@ -35,7 +35,7 @@ jobs:
         run: cat android/app/build/reports/lint-results-debug.txt || true
       - uses: actions/upload-artifact@v4
         with:
-          name: inha-alrimi-4.0.3-preview
+          name: inha-alrimi-4.0.4-preview
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: inha-alrimi-4.0.3-screenshots
+          name: inha-alrimi-4.0.4-screenshots
           path: android/test-output/*.png
           if-no-files-found: warn
           retention-days: 14
