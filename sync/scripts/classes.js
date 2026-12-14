@@ -7,6 +7,7 @@ const output=process.argv[2]||'data/classes.json';
 let previous={classes:{}};
 try{previous=JSON.parse(fs.readFileSync(output,'utf8'))}catch{}
 const classes=structuredClone(previous.classes||{});
+for(const c of Object.values(classes))c.weekStatus={1:'failed',2:'failed'};
 const attemptedAt=new Date().toISOString(), failures=[];
 const cutoff=addDays(computedWeekStart(1),-28);
 const published=new Set();
@@ -40,8 +41,8 @@ try{
             const fresh=detectChanges(p,snapshots).filter(x=>!known.has(x.key)).map(x=>({...x,detectedAt:attemptedAt,weekStart:p.weekStart}));
             c.items=[...(c.items||[]),...fresh].slice(-300);
             c.weeks[p.weekStart]={source:p.source,fetchedAt:p.fetchedAt,sourceUpdatedAt:p.sourceUpdatedAt,periods:p.periods,days:p.days};
-            c.weekStatus??={};c.weekStatus[week]='ok';c.checkedAt=attemptedAt;succeeded++;
-          }catch(e){c.weekStatus??={};c.weekStatus[week]='failed';failures.push(key+' week'+week+': '+String(e.message||e))}
+            c.weekStatus??={1:'failed',2:'failed'};c.weekStatus[week]='ok';c.checkedAt=attemptedAt;succeeded++;
+          }catch(e){c.weekStatus??={1:'failed',2:'failed'};c.weekStatus[week]='failed';failures.push(key+' week'+week+': '+String(e.message||e))}
         }
       }
     }catch(e){failures.push('week'+week+': '+String(e.message||e))}
