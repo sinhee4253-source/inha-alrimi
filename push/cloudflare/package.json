@@ -1,0 +1,16 @@
+{
+  "name": "inha-push-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test ../test.mjs",
+    "check": "wrangler deploy --dry-run --outdir /tmp/inha-worker-build",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "web-push": "3.6.7"
+  },
+  "devDependencies": {
+    "wrangler": "^4.50.0"
+  }
+}
