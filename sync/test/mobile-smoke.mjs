@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser=await chromium.launch({headless:true});
 try{
-  const context=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true});
+  const context=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -64,7 +64,9 @@ try{
   const date=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
   const change={key:'test-change',date,period:2,kind:'diff',before:{subject:'수학',teacher:'A'},after:{subject:'영어',teacher:'B'},detectedAt:new Date().toISOString()};
   await page.route('**/data/official.json?*',r=>r.fulfill({json:{docs:{'official/changes':{items:[change, {...change,key:'source-change',kind:'source'}]}}}}));
+  const received=page.waitForResponse(r=>r.url().includes('/data/official.json?')&&r.ok());
   await page.reload();
+  await received;
   await go('more');
   await page.locator('#t-more [data-go="inbox"]').first().click();
   await page.waitForFunction(()=>document.querySelector('#t-inbox')?.textContent.includes('수학 · A → 영어 · B'));
