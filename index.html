@@ -146,7 +146,7 @@ nav.bn{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
 .v3lesson.now{background:var(--gsoft);border-radius:10px}.v3lesson small{color:var(--muted)}.v3lesson:last-child{border:0}
 .v3hero{padding:18px;border-radius:20px;background:var(--gsoft);margin-bottom:12px}.v3hero h2{font-size:24px}.v3hero .bar{margin:12px 0}
 .v3status{font-size:12px;color:var(--muted);margin:10px 0}.v3progress{width:100%}
-.v3search{width:100%;margin-bottom:10px}.v3result{display:block;width:100%;text-align:left;margin:6px 0}
+.v3planner{margin-bottom:12px}.v3search{width:100%;margin-bottom:10px}.v3result{display:block;width:100%;text-align:left;margin:6px 0}
 </style>
 </head>
 <body>
@@ -583,9 +583,14 @@ function search3(){safe('t-search',()=>v3Head('통합 검색','내 기기 기록
 document.addEventListener('input',e=>{if(e.target.id==='v3-query'){query3=e.target.value;$('v3-results').innerHTML=searchResults3()}});
 function examProgress3(){return card('시험 준비 진척도',extras.exams.length?extras.exams.map(x=>{const tasks=String(x.scope||'').split(/\n|;/).map(v=>v.trim()).filter(Boolean);const checked=Array.isArray(x.checked)?x.checked:[];return '<div class="it"><div class="tx"><b>'+esc(x.subject)+' · '+esc(dday(x.date))+'</b><p>'+checked.filter(i=>i<tasks.length).length+' / '+tasks.length+' 완료</p>'+tasks.map((t,i)=>'<label class="l"><input type="checkbox" data-v3-exam="'+esc(x.id)+'" data-v3-step="'+i+'" '+(checked.includes(i)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</div></div>'}).join(''):'<p class="mu">시험범위를 줄바꿈으로 나눠 등록하면 준비 진척도를 확인할 수 있어요.</p>')}
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset.v3Exam)return;const x=extras.exams.find(x=>x.id===el.dataset.v3Exam);if(!x)return;const steps=new Set(x.checked||[]),i=+el.dataset.v3Step;if(el.checked)steps.add(i);else steps.delete(i);x.checked=[...steps];lsSet('v2.extras',extras);render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v3-planner]');if(!b)return;captureDraft3();S.planner3=b.dataset.v3Planner;render()});
 function enhance3(){const el=$('t-'+S.tab);if(!el)return;if(S.tab==='tt'){el.insertAdjacentHTML('afterbegin',v3Head('학교생활','시간표·급식·일정')+'<div class="v3links">'+go3('cal','학사일정')+go3('chg','변경')+go3('inbox','공지·알림')+'</div>');if(pref.dual)el.insertAdjacentHTML('beforeend',gridCard(S.ws===weekStartOf(2)?weekStartOf(1):weekStartOf(2)));el.insertAdjacentHTML('beforeend',mealCard()+noticeV2())}
-if(S.tab==='todo'){el.insertAdjacentHTML('afterbegin',v3Head('플래너','마감·중요도 순')+card('우선순위',ordered3().slice(0,5).map(taskRow).join('')||'<p class="mu">미완료 항목 없음</p>'));el.insertAdjacentHTML('beforeend',perfV2()+examV2()+examProgress3()+supplyV2())}
-if(S.tab==='timer'){el.insertAdjacentHTML('afterbegin',v3Head('학습','타이머·기록·통계'));el.insertAdjacentHTML('beforeend',statsV2()+examProgress3())}
+if(S.tab==='todo'){
+const tab=S.planner3||'tasks';const seg='<div class="seg v3planner">'+[['tasks','할 일'],['exams','시험'],['supplies','준비물']].map(([k,l])=>'<button data-v3-planner="'+k+'" class="'+(tab===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
+if(tab==='tasks'){el.insertAdjacentHTML('afterbegin',v3Head('플래너','마감·중요도 순')+seg+card('우선순위',ordered3().slice(0,5).map(taskRow).join('')||'<p class="mu">미완료 항목 없음</p>'));el.insertAdjacentHTML('beforeend',perfV2())}
+else el.innerHTML=v3Head('플래너','학습 준비')+seg+(tab==='exams'?examV2()+examProgress3():supplyV2());
+}
+if(S.tab==='timer'){el.insertAdjacentHTML('afterbegin',v3Head('학습','타이머·기록·통계'));el.insertAdjacentHTML('beforeend',statsV2())}
 if(['settings','memo','cal','chg'].includes(S.tab))el.insertAdjacentHTML('afterbegin','<div class="v3links">'+go3('more','더보기')+go3('home','홈')+'</div>')}
 let deferred3=false;
 const dirty3=new Set();
