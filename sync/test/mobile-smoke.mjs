@@ -24,6 +24,20 @@ try{
   assert.equal(await input.inputValue(),'입력 보호 확인');
   await page.locator('#t-todo form[data-form="tasks"] button[type="submit"]').click();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('inha17.v1.tasks')||'[]').some(x=>x.title==='입력 보호 확인'));
+  await input.fill('수행 단계 테스트');
+  await page.locator('#t-todo form[data-form="tasks"] [name="type"]').selectOption('perf');
+  await page.locator('#t-todo form[data-form="tasks"] button[type="submit"]').click();
+  await page.locator('[data-perf-stage34]').first().selectOption('2');
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('inha17.v1.tasks')||'[]').some(x=>x.title==='수행 단계 테스트'&&x.stage34===2));
+  await page.locator('[data-v3-planner="supplies"]').click();
+  await page.locator('[data-v2-form="supplies"] [name="title"]').fill('공통 준비물 테스트');
+  await page.locator('[data-v2-form="supplies"] button').click();
+  await go('home');
+  await page.waitForFunction(()=>document.querySelector('#t-home')?.textContent.includes('공통 준비물 테스트'));
+  await page.locator('#t-home .prep34 input').first().click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('inha17.v1.v2.extras')||'{}').supplies?.some(x=>x.title==='공통 준비물 테스트'&&x.done));
+  assert.equal(await page.locator('#t-home .prep34 input').count(),0);
+  await go('todo');
   await page.locator('[data-v3-planner="exams"]').click();
   const exam=page.locator('form[data-v2-form="exams"]');
   await exam.locator('[name="subject"]').fill('국어 테스트');
@@ -79,5 +93,5 @@ try{
   assert.match(await page.locator('#t-inbox').innerText(),/읽지 않은 알림 0건/);
   console.log('Focus timer persistence, idempotent study logging and change inbox passed');
   assert.deepEqual(errors,[]);
-  console.log('Mobile navigation, draft, saved task, exam progress, search and theme passed');
+  console.log('Mobile navigation, draft, saved task, performance stages, next-day supplies, exam progress, search and theme passed');
 }finally{await browser.close()}
