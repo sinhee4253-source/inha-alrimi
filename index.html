@@ -147,6 +147,7 @@ nav.bn{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
 .v3hero{padding:18px;border-radius:20px;background:var(--gsoft);margin-bottom:12px}.v3hero h2{font-size:24px}.v3hero .bar{margin:12px 0}
 .v3status{font-size:12px;color:var(--muted);margin:10px 0}.v3progress{width:100%}
 .v3planner{margin-bottom:12px}.v3search{width:100%;margin-bottom:10px}.v3result{display:block;width:100%;text-align:left;margin:6px 0}
+.focus-complete{background:var(--gsoft);padding:12px;border-radius:12px;margin-top:12px}.ctr{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -215,8 +216,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const $=id=>document.getElementById(id);
 
 /* ===== 버전·새 소식 ===== */
-const APP_VERSION='3.0';
+const APP_VERSION='3.1';
 const NEWS=[
+['3.1','2026-12-14',['집중 시간 직접 설정 및 중간 기록','시간표 변동 읽지 않은 알림·이전/변경 과목 표시','시간표 변동 알림 권한과 중복 방지 개선']],
 ['3.0','2026-12-14',['홈과 메뉴 재구성','학습 우선순위와 시험 진척도','통합 검색 및 알림 센터','입력 중 자동 갱신 보호']],
 ["2.0","2026-12-14",["설정, 백업, 시험 관리, 홈 개인화 및 학년·반 선택 추가"]],
   ['1.5','2026-12-11',['홈 위에 새로고침 버튼이 생겼어요','설치 앱은 학교 시간표를 10분마다 자동으로 확인해요 (전엔 하루 5번)','마지막으로 확인한 시각을 홈에서 바로 볼 수 있어요']],
@@ -496,16 +498,33 @@ function rCal(){safe('t-cal',()=>{
 
 /* ===== 공부 타이머: 실제 시작 시각 기준. 화면을 나갔다 와도 정확 ===== */
 const TK='timer';
-let T=lsGet(TK)||{min:25,subject:'',startedAt:null,acc:0,sid:null};
+const focusDefault={min:25,subject:'',startedAt:null,acc:0,sid:null};
+let T=Object.assign({},focusDefault,lsGet(TK)||{});
+if(!Number.isInteger(T.min)||T.min<1||T.min>180)T={...focusDefault};
+let focusDone=lsGet('focus.done')||null;
 const clockTxt=ms=>{const t=Math.ceil(ms/1e3);return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
-const tElapsed=()=>T.acc+(T.startedAt?Date.now()-T.startedAt:0);
+const tElapsed=()=>Math.max(0,(Number(T.acc)||0)+(T.startedAt?Math.max(0,Date.now()-T.startedAt):0));
 const tSave=()=>lsSet(TK,T);
+function finishFocus(early=false){
+  if(!T.sid)return false;
+  const elapsed=Math.min(T.min*60e3,tElapsed()),minutes=early?Math.floor(elapsed/60e3):T.min;
+  const end=early?Date.now():(T.startedAt?T.startedAt+Math.max(0,T.min*60e3-T.acc):Date.now());
+  const sid=T.sid,subject=T.subject||'';
+  if(minutes<1)return false;
+  if(!S.items.study.some(x=>x.id===sid)){
+    const item={id:sid,date:kst(end).slice(0,10),minutes,subject,endedAt:new Date(end).toISOString(),via:'timer'};
+    if(S.mode==='local'){
+      const records=[...S.items.study,item];
+      try{localStorage.setItem(LS+'study',JSON.stringify(records))}catch(e){toastErr(e);return false}
+      S.items.study=records;
+    }else save('study',item);
+  }
+  T={...T,startedAt:null,acc:0,sid:null};tSave();
+  focusDone={minutes,subject,at:new Date(end).toISOString(),early};lsSet('focus.done',focusDone);
+  return true;
+}
 function tFinishIfDue(){
-  if(!T.sid)return;const dur=T.min*60e3;
-  if(tElapsed()>=dur){const sid=T.sid;const end=T.startedAt?T.startedAt+(dur-T.acc):Date.now();
-    T={...T,startedAt:null,acc:0,sid:null};tSave();
-    if(!S.items.study.some(s=>s.id===sid))save('study',{id:sid,date:kst(end).slice(0,10),minutes:T.min,subject:T.subject||'',endedAt:new Date(end).toISOString(),via:'timer'});
-    $('t-timer').dataset.done='1';}
+  return !!(T.sid&&tElapsed()>=T.min*60e3&&finishFocus(false));
 }
 function rTimer(){safe('t-timer',()=>{
   const dur=T.min*60e3,left=Math.max(0,dur-tElapsed()),run=!!T.startedAt,paused=!run&&!!T.sid;
@@ -514,18 +533,22 @@ function rTimer(){safe('t-timer',()=>{
   const tot=d=>S.items.study.filter(s=>s.date===d).reduce((a,s)=>a+(+s.minutes||0),0);const max=Math.max(25,...days.map(tot));
   const recent=S.items.study.slice().sort((a,b)=>String(b.endedAt||b.date).localeCompare(String(a.endedAt||a.date))).slice(0,12);
   return`<div class="card"><p class="eb">집중 타이머</p><h2>${run?'집중하는 중':paused?'일시정지':'준비'}</h2>
-  <div class="seg" style="margin-top:12px">${[15,25,50].map(m=>`<button data-min="${m}" class="${T.min===m?'on':''}" ${T.sid?'disabled':''}>${m}분</button>`).join('')}</div>
-  <div class="clock" id="clk">${mm}</div><div class="bar"><i id="bar" style="width:${(100-left/dur*100).toFixed(1)}%"></i></div>
+  <div class="seg" style="margin-top:12px">${[15,25,50,60].map(m=>`<button data-min="${m}" class="${T.min===m?'on':''}" ${T.sid?'disabled':''}>${m}분</button>`).join('')}</div>
+  <label class="l" style="margin-top:12px">집중 시간 (분)<input id="focus-min" type="number" min="1" max="180" inputmode="numeric" value="${T.min}" ${T.sid?'disabled':''}></label><div class="clock" id="clk">${mm}</div><div class="bar"><i id="bar" style="width:${(100-left/dur*100).toFixed(1)}%"></i></div>
   <label class="l" style="margin-top:14px">과목 (선택)<input id="tsub" maxlength="20" value="${esc(T.subject)}" ${T.sid?'disabled':''}></label>
-  <div class="ctr">${run?'<button class="btn pri" data-t="pause">일시정지</button>':paused?'<button class="btn pri" data-t="resume">재개</button>':'<button class="btn pri" data-t="start">시작</button>'}<button class="btn" data-t="reset" ${T.sid?'':'disabled'}>초기화</button></div>
-  ${$('t-timer').dataset.done==='1'?'<p class="st" style="text-align:center">세션을 마쳤어요. 공부 기록에 저장했어요. 잠깐 쉬어 가요.</p>':''}</div>
+  <div class="ctr">${run?'<button class="btn pri" data-t="pause">일시정지</button>':paused?'<button class="btn pri" data-t="resume">재개</button>':'<button class="btn pri" data-t="start">시작</button>'}<button class="btn" data-t="reset" ${T.sid?'':'disabled'}>초기화</button>${T.sid?'<button class="btn" data-t="finish">중간 종료·기록</button>':''}</div>
+  ${focusDone?`<div class="focus-complete"><b>${focusDone.early?'집중 기록 저장':'집중 완료'} · ${esc(focusDone.minutes)}분</b><p class="mu">${esc(focusDone.subject||'과목 미지정')} · ${esc(kts(focusDone.at))}</p></div>`:''}<p class="st">다른 메뉴로 이동해도 시간이 유지돼요. 앱을 닫으면 재실행할 때 종료 여부를 확인합니다.</p></div>
   <div class="card"><p class="eb">최근 7일</p><h2>오늘 ${tot(t)}분</h2>${days.map(d=>`<div class="hr"><span>${md(d)} ${WD[wdOf(d)]}</span><div class="bar"><i style="width:${(tot(d)/max*100).toFixed(1)}%"></i></div><span>${tot(d)}분</span></div>`).join('')}</div>
   <div class="card"><p class="eb">기록</p><h2>공부 기록</h2>
   <form class="fm" data-form="study"><div class="f2"><label class="l">날짜<input type="date" name="date" required value="${t}"></label><label class="l">분<input type="number" name="minutes" required min="1" max="600" inputmode="numeric"></label></div><label class="l">과목<input name="subject" maxlength="20"></label><button class="btn" type="submit">직접 기록 추가</button></form>
   ${recent.length?recent.map(s=>`<div class="it"><div class="tx"><b>${esc(s.minutes)}분${s.subject?` · ${esc(s.subject)}`:''}</b><p>${esc(kdate(s.date))}${s.via==='timer'?' · 타이머':' · 직접 입력'}</p></div>${delBtn('study',s.id)}</div>`).join(''):'<div class="em">아직 기록이 없어요.</div>'}</div>`;
 })}
-function tick(){if(!T.sid)return;tFinishIfDue();if(!T.sid){render();return}if(S.tab!=='timer')return;const dur=T.min*60e3,left=Math.max(0,dur-tElapsed());const c=$('clk'),b=$('bar');if(c)c.textContent=clockTxt(left);if(b)b.style.width=(100-left/dur*100).toFixed(1)+'%'}
-
+function tick(){if(!T.sid)return;if(tFinishIfDue()){renderBackground3();return}if(S.tab!=='timer')return;const dur=T.min*60e3,left=Math.max(0,dur-tElapsed());const c=$('clk'),b=$('bar');if(c)c.textContent=clockTxt(left);if(b)b.style.width=(100-left/dur*100).toFixed(1)+'%'}
+document.addEventListener('input',e=>{
+  if(T.sid)return;
+  if(e.target.id==='tsub'){T.subject=e.target.value.slice(0,20);tSave()}
+  if(e.target.id==='focus-min'){const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=180){T.min=n;tSave();if($('clk'))$('clk').textContent=clockTxt(n*60e3);document.querySelectorAll('[data-min]').forEach(b=>b.classList.toggle('on',+b.dataset.min===n))}}
+});
 const CAT={notice:'공지',supply:'준비물',imp:'중요',etc:'기타'};
 function rMemo(){safe('t-memo',()=>{
   const e=S.edit.notes?S.items.notes.find(x=>x.id===S.edit.notes):null;
@@ -538,7 +561,8 @@ function rMemo(){safe('t-memo',()=>{
 })}
 
 
-const pref=Object.assign({grade:1,room:7,theme:'auto',dual:true,homeExam:true,homePrep:true,homeNotice:true,notify:false,duration:50},lsGet('v2.pref')||{});
+const pref=Object.assign({grade:1,room:7,theme:'auto',dual:true,homeExam:true,homePrep:true,homeNotice:true,notify:false,notifyChanges:false,duration:50},lsGet('v2.pref')||{});
+if(pref.notify&&!lsGet('v2.pref')?.hasOwnProperty('notifyChanges'))pref.notifyChanges=true;
 let extras=Object.assign({exams:[],supplies:[]},lsGet('v2.extras')||{});
 let allClasses=null, classError='', loadingClasses=false;
 const savePref=()=>{lsSet('v2.pref',pref);document.documentElement.dataset.theme=pref.theme==='auto'?'':pref.theme};
@@ -563,11 +587,56 @@ function noticeV2(){return card('학교 공지 · 가정통신문',(noticeError?
 setInterval(()=>{if(document.visibilityState==='visible')loadNotices()},15*60e3);
 function statsV2(){const sums=new Map();for(const x of S.items.study){if(x.date>=addDays(today(),-29)&&x.date<=today())sums.set(x.subject||'미분류',(sums.get(x.subject||'미분류')||0)+(+x.minutes||0))}const total=[...sums.values()].reduce((a,b)=>a+b,0);return card('최근 30일 과목별 공부 통계','<p>합계 '+total+'분</p>'+[...sums].sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="hr"><span>'+esc(k)+'</span><div class="bar"><i style="width:'+(total?v/total*100:0)+'%"></i></div><span>'+v+'분</span></div>').join(''))}
 function perfV2(){const groups=new Map();for(const x of S.items.tasks.filter(x=>x.type==='perf')){const k=x.subject||'미분류';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}return card('과목별 수행평가',[...groups].map(([k,a])=>'<h3>'+esc(k)+' ('+a.filter(x=>x.done).length+'/'+a.length+')</h3>'+a.sort(byDue).map(taskRow).join('')).join('')||'<p class="mu">할 일에서 수행평가를 등록하세요.</p>')}
-function rSettings(){safe('t-settings',()=>card('설정','<label class="l">학년<select data-v2-pref="grade">'+opts([1,2,3],pref.grade)+'</select></label><label class="l">반<select data-v2-pref="room">'+opts([...new Set([+pref.room,...(allClasses?.published?.length?allClasses.published.filter(k=>k.startsWith(pref.grade+'-')).map(k=>+k.split('-')[1]):Array.from({length:12},(_,i)=>i+1))])].sort((a,b)=>a-b),pref.room)+'</select></label><p class="mu">'+esc(loadingClasses?'전 학년 자료 불러오는 중':classError||'수집된 학급만 실제 시간표를 표시합니다.')+'</p><label class="l">화면 모드<select data-v2-pref="theme">'+opts(['auto','light','dark'],pref.theme)+'</select></label><label class="l">교시 길이 (분)<input type="number" min="1" max="120" data-v2-pref="duration" value="'+esc(pref.duration)+'"></label>'+check('dual','시간표 두 주 함께 보기')+check('homeExam','홈 시험 관리')+check('homePrep','홈 준비물')+check('homeNotice','홈 학교 공지')+check('notify','앱 실행 중 변경·마감 알림'))+card('개인 자료 백업','<p class="mu">백업 파일은 개인 기기에 보관하세요. 복원은 현재 기록을 교체합니다.</p>'+action('export','JSON 백업')+'<label class="l">복원 파일<input type="file" id="v2-import" accept=".json,application/json"></label>')+card('앱 업데이트','<p>현재 버전 '+esc(APP_VERSION)+'</p>'+action('update','업데이트 확인')+action('refresh','자료 다시 받기')+'<p class="mu">자동화 실행 시간과 실제 수집 성공 시간은 다를 수 있어요.</p>'))}
+function rSettings(){safe('t-settings',()=>card('설정','<label class="l">학년<select data-v2-pref="grade">'+opts([1,2,3],pref.grade)+'</select></label><label class="l">반<select data-v2-pref="room">'+opts([...new Set([+pref.room,...(allClasses?.published?.length?allClasses.published.filter(k=>k.startsWith(pref.grade+'-')).map(k=>+k.split('-')[1]):Array.from({length:12},(_,i)=>i+1))])].sort((a,b)=>a-b),pref.room)+'</select></label><p class="mu">'+esc(loadingClasses?'전 학년 자료 불러오는 중':classError||'수집된 학급만 실제 시간표를 표시합니다.')+'</p><label class="l">화면 모드<select data-v2-pref="theme">'+opts(['auto','light','dark'],pref.theme)+'</select></label><label class="l">교시 길이 (분)<input type="number" min="1" max="120" data-v2-pref="duration" value="'+esc(pref.duration)+'"></label>'+check('dual','시간표 두 주 함께 보기')+check('homeExam','홈 시험 관리')+check('homePrep','홈 준비물')+check('homeNotice','홈 학교 공지')+check('notify','앱 실행 중 과제 마감 알림')+check('notifyChanges','앱 실행 중 시간표 변동 알림'))+card('개인 자료 백업','<p class="mu">백업 파일은 개인 기기에 보관하세요. 복원은 현재 기록을 교체합니다.</p>'+action('export','JSON 백업')+'<label class="l">복원 파일<input type="file" id="v2-import" accept=".json,application/json"></label>')+card('앱 업데이트','<p>현재 버전 '+esc(APP_VERSION)+'</p>'+action('update','업데이트 확인')+action('refresh','자료 다시 받기')+'<p class="mu">자동화 실행 시간과 실제 수집 성공 시간은 다를 수 있어요.</p>'))}
 function enhanceV2(){const el=$('t-'+S.tab);if(!el)return;if(S.tab==='home'){const hero=el.querySelector('.hero');if(hero)hero.insertAdjacentHTML('afterend',currentV2());el.insertAdjacentHTML('beforeend',(pref.homeExam?examV2():'')+(pref.homePrep?supplyV2():'')+(pref.homeNotice?noticeV2():''));}if(S.tab==='tt'&&pref.dual)el.insertAdjacentHTML('beforeend',gridCard(S.ws===weekStartOf(2)?weekStartOf(1):weekStartOf(2)));if(S.tab==='todo')el.insertAdjacentHTML('beforeend',perfV2()+examV2()+supplyV2());if(S.tab==='timer')el.insertAdjacentHTML('beforeend',statsV2());}
-async function loadClasses(){if(loadingClasses)return;loadingClasses=true;try{const r=await fetch('data/classes.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('학급별 자료 아직 없음');const j=await r.json();if(!j.classes||typeof j.classes!=='object')throw Error('학급 자료 형식 오류');allClasses=j;classError=j.status==='stale'?'최근 학급 수집 실패 · 저장본 표시':j.status==='partial'?'일부 학급 또는 주차 미수신':''}catch(e){classError=e.message}finally{loadingClasses=false;renderBackground3()}}
-function notifyV2(){if(!pref.notify||document.hidden||!('Notification'in window)||Notification.permission!=='granted')return;const candidates=[...S.items.tasks.filter(x=>!x.done&&isYmd(x.due)&&dayDiff(x.due)>=0&&dayDiff(x.due)<=1).map(x=>({key:'task:'+x.id+':'+x.due,title:'과제·수행평가 마감',body:x.title})),...(selectedChanges().items||[]).filter(x=>x.date>=today()&&x.date<=addDays(today(),7)).map(x=>({key:'change:'+pref.grade+'-'+pref.room+':'+x.key,title:'시간표 변경',body:x.date+' '+x.period+'교시'}))];const seen=new Set(lsGet('v2.notified')||[]);for(const x of candidates.filter(x=>!seen.has(x.key)).slice(0,3)){try{if(navigator.serviceWorker?.controller)navigator.serviceWorker.ready.then(reg=>reg.showNotification(x.title,{body:x.body,tag:x.key})).catch(()=>{});else new Notification(x.title,{body:x.body,tag:x.key});seen.add(x.key)}catch{}}lsSet('v2.notified',[...seen].slice(-300))}
-document.addEventListener('change',async e=>{const el=e.target,k=el.dataset.v2Pref;if(k&&Object.hasOwn(pref,k)){pref[k]=el.type==='checkbox'?el.checked:el.type==='number'||['grade','room'].includes(k)?+el.value:el.value;if(k==='notify'&&pref.notify){if(!('Notification'in window)||await Notification.requestPermission()!=='granted'){pref.notify=false;alert('이 기기에서 알림 권한을 사용할 수 없어요.')}}savePref();if(['grade','room'].includes(k)){if(k==='grade'){const rooms=(allClasses?.published||[]).filter(x=>x.startsWith(pref.grade+'-')).map(x=>+x.split('-')[1]);if(rooms.length&&!rooms.includes(+pref.room)){pref.room=rooms[0];savePref()}}S.sel=null;loadClasses()}render();notifyV2()}if(el.dataset.v2Supply){const x=extras.supplies.find(x=>x.id===el.dataset.v2Supply);if(x){x.done=el.checked;lsSet('v2.extras',extras);render()}}if(el.id==='v2-import'&&el.files?.[0]){try{if(el.files[0].size>5e6)throw Error('파일이 너무 큽니다');const b=JSON.parse(await el.files[0].text());if(b.schema!==2||!b.items||!KINDS.every(k=>Array.isArray(b.items[k])&&b.items[k].every(x=>x&&typeof x.id==='string'&&x.id.length<200)))throw Error('지원하지 않는 백업 형식');if(S.mode!=='local')throw Error('기기 저장 모드에서만 복원 가능');if(!confirm('현재 개인 기록을 백업 내용으로 교체할까요?'))return;for(const k of KINDS){S.items[k]=b.items[k];lsSet(k,S.items[k])}if(b.extras&&['exams','supplies'].every(k=>Array.isArray(b.extras[k])&&b.extras[k].every(x=>x&&typeof x.id==='string'&&typeof x.date==='string'))){extras=b.extras;lsSet('v2.extras',extras)}render();alert('복원 완료')}catch(err){alert('복원 실패: '+err.message)}}});
+async function loadClasses(){if(loadingClasses)return;loadingClasses=true;try{const r=await fetch('data/classes.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('학급별 자료 아직 없음');const j=await r.json();if(!j.classes||typeof j.classes!=='object')throw Error('학급 자료 형식 오류');allClasses=j;classError=j.status==='stale'?'최근 학급 수집 실패 · 저장본 표시':j.status==='partial'?'일부 학급 또는 주차 미수신':''}catch(e){classError=e.message}finally{loadingClasses=false;renderBackground3();notifyV2()}}
+const classKey31=()=>pref.grade+'-'+pref.room;
+const changeLabel31=x=>[x?.subject,x?.teacher].filter(Boolean).join(' · ')||'수업 없음';
+function changes31(){
+ const map=new Map();
+ for(const c of selectedChanges().items||[]){
+   if(!isYmd(c.date)||c.date<today()||c.date>addDays(today(),13)||!Number.isInteger(c.period))continue;
+   const key=JSON.stringify([classKey31(),c.date,c.period,changeLabel31(c.before),changeLabel31(c.after)]);
+   const prev=map.get(key);
+   if(!prev||String(c.detectedAt)>String(prev.detectedAt))map.set(key,{...c,noticeKey:key});
+ }
+ return [...map.values()].sort((a,b)=>String(b.detectedAt).localeCompare(String(a.detectedAt))||a.date.localeCompare(b.date)||a.period-b.period);
+}
+const read31=()=>new Set(lsGet('change.read')||[]);
+const unread31=()=>{const seen=read31();return changes31().filter(x=>!seen.has(x.noticeKey))};
+function markChanges31(keys){const seen=read31();keys.forEach(k=>seen.add(k));lsSet('change.read',[...seen].slice(-1500))}
+function changeInbox31(){
+ const seen=read31(),all=changes31();
+ return card('시간표 변동 · '+pref.grade+'학년 '+pref.room+'반','<div class="row"><b>읽지 않은 알림 '+unread31().length+'건</b><button class="btn sm" data-chg-read="all">모두 읽음</button></div><p class="st">현재부터 14일 이내 · 기기 알림은 앱이 실행 중이고 권한이 허용된 경우에만 가능해요.</p><button class="btn" data-change-enable="1">'+(pref.notifyChanges?'변동 알림 권한 확인':'변동 알림 켜기')+'</button>'+ (all.map((x,i)=>'<div class="it"><div class="tx"><b>'+esc(kdate(x.date))+' '+x.period+'교시'+(!seen.has(x.noticeKey)?' · 새 알림':'')+'</b><p>'+esc(changeLabel31(x.before))+' → '+esc(changeLabel31(x.after))+'</p><p>확인 '+esc(kts(x.detectedAt))+'</p></div><button class="btn sm" data-chg-read="'+i+'" '+(seen.has(x.noticeKey)?'disabled':'')+'>읽음</button></div>').join('')||'<p class="mu">수신된 변동 기록이 없어요.</p>'));
+}
+let sending31=false;
+async function notifyV2(){
+ if(sending31||(!pref.notify&&!pref.notifyChanges)||document.hidden||!('Notification'in window)||Notification.permission!=='granted')return;
+ sending31=true;
+ try{
+ const seen=new Set(lsGet('v2.notified')||[]);
+ const candidates=[];
+ if(pref.notifyChanges)for(const x of changes31()){
+   const old='change:'+classKey31()+':'+x.key;
+   const key='change31:'+x.noticeKey;
+   if(seen.has(old)){seen.add(key);continue}
+   candidates.push({key,title:'시간표 변동 · '+pref.grade+'학년 '+pref.room+'반',body:kdate(x.date)+' '+x.period+'교시: '+changeLabel31(x.before)+' → '+changeLabel31(x.after),target:'inbox'});
+ }
+ if(pref.notify)for(const x of S.items.tasks.filter(x=>!x.done&&isYmd(x.due)&&dayDiff(x.due)>=0&&dayDiff(x.due)<=1))candidates.push({key:'task:'+x.id+':'+x.due,title:'과제·수행평가 마감',body:x.title,target:'inbox'});
+ const reg=await navigator.serviceWorker?.getRegistration();
+ for(const x of candidates.filter(x=>!seen.has(x.key)).slice(0,3)){
+   try{if(reg?.active)await reg.showNotification(x.title,{body:x.body,tag:x.key,data:{target:x.target}});else {const n=new Notification(x.title,{body:x.body,tag:x.key});n.onclick=()=>{window.focus();document.querySelector('nav [data-go="more"]')?.click();document.querySelector('#t-more [data-go="inbox"]')?.click()}}seen.add(x.key)}catch{}
+ }
+ lsSet('v2.notified',[...seen].slice(-1500));
+ }finally{sending31=false}
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-chg-read],[data-change-enable]');if(!b)return;
+ if(b.dataset.changeEnable){try{if(!('Notification'in window)||await Notification.requestPermission()!=='granted'){alert('브라우저 또는 휴대폰 설정에서 알림 권한을 허용해 주세요.');return}pref.notifyChanges=true;savePref();render();notifyV2()}catch{alert('이 기기에서는 알림 권한을 사용할 수 없어요.')}return}
+ const keys=b.dataset.chgRead==='all'?changes31().map(x=>x.noticeKey):[changes31()[+b.dataset.chgRead]?.noticeKey].filter(Boolean);
+ markChanges31(keys);render();
+});
+document.addEventListener('change',async e=>{const el=e.target,k=el.dataset.v2Pref;if(k&&Object.hasOwn(pref,k)){pref[k]=el.type==='checkbox'?el.checked:el.type==='number'||['grade','room'].includes(k)?+el.value:el.value;if((k==='notify'||k==='notifyChanges')&&pref[k]){if(!('Notification'in window)||await Notification.requestPermission()!=='granted'){pref[k]=false;alert('이 기기에서 알림 권한을 사용할 수 없어요.')}}savePref();if(['grade','room'].includes(k)){if(k==='grade'){const rooms=(allClasses?.published||[]).filter(x=>x.startsWith(pref.grade+'-')).map(x=>+x.split('-')[1]);if(rooms.length&&!rooms.includes(+pref.room)){pref.room=rooms[0];savePref()}}S.sel=null;loadClasses()}render();notifyV2()}if(el.dataset.v2Supply){const x=extras.supplies.find(x=>x.id===el.dataset.v2Supply);if(x){x.done=el.checked;lsSet('v2.extras',extras);render()}}if(el.id==='v2-import'&&el.files?.[0]){try{if(el.files[0].size>5e6)throw Error('파일이 너무 큽니다');const b=JSON.parse(await el.files[0].text());if(b.schema!==2||!b.items||!KINDS.every(k=>Array.isArray(b.items[k])&&b.items[k].every(x=>x&&typeof x.id==='string'&&x.id.length<200)))throw Error('지원하지 않는 백업 형식');if(S.mode!=='local')throw Error('기기 저장 모드에서만 복원 가능');if(!confirm('현재 개인 기록을 백업 내용으로 교체할까요?'))return;for(const k of KINDS){S.items[k]=b.items[k];lsSet(k,S.items[k])}if(b.extras&&['exams','supplies'].every(k=>Array.isArray(b.extras[k])&&b.extras[k].every(x=>x&&typeof x.id==='string'&&typeof x.date==='string'))){extras=b.extras;lsSet('v2.extras',extras)}render();alert('복원 완료')}catch(err){alert('복원 실패: '+err.message)}}});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-v2-form]');if(!f)return;e.preventDefault();const k=f.dataset.v2Form,v=Object.fromEntries(new FormData(f));if(!['exams','supplies'].includes(k))return;if(k==='exams'&&(!isYmd(v.date)||!v.subject.trim()))return;if(k==='supplies'&&!v.title.trim())return;extras[k].push({...v,id:uid(),done:false});lsSet('v2.extras',extras);render()});
 document.addEventListener('click',async e=>{const x=e.target.closest('[data-v2]')?.dataset.v2;if(!x)return;if(x.startsWith('del:')){const [,k,id]=x.split(':');if(!['exams','supplies'].includes(k)||!confirm('삭제할까요?'))return;extras[k]=extras[k].filter(v=>v.id!==id);lsSet('v2.extras',extras);render()}else if(x==='export'){const b=new Blob([JSON.stringify({schema:2,exportedAt:new Date().toISOString(),items:S.items,extras},null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='inha-alrimi-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}else if(x==='update'){try{const reg=await navigator.serviceWorker?.getRegistration();if(!reg)throw Error('서비스 워커 없음');await reg.update();alert('업데이트 확인 완료. 새 버전이 있으면 앱을 다시 열어 주세요.')}catch(err){alert('확인 실패: '+err.message)}}else if(x==='refresh'){await doRefresh();loadClasses();loadNotices()}});
 setInterval(()=>{if(document.visibilityState==='visible'){notifyV2();if(S.tab==='home')renderBackground3()}},60000);
@@ -582,9 +651,9 @@ function lessonState3(){const w=weekData(weekStartOf(1)),d=w.days.find(x=>x.date
 function tile3(tab,n,l,planner=''){return '<button class="v3tile" data-go="'+tab+'"'+(planner?' data-planner="'+planner+'"':'')+'><strong>'+esc(n)+'</strong><small>'+esc(l)+'</small></button>'}
 function home3(){safe('t-home',()=>{const {w,rows,n,duration,cur,next}=lessonState3(),tasks=ordered3(),p=tasks.filter(x=>x.type==='perf'),study=S.items.study.filter(x=>x.date===today()).reduce((a,b)=>a+(+b.minutes||0),0),exam=extras.exams.filter(x=>x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0],official=nextExam(),examDate=exam?.date&&official?.start?(exam.date<official.start?exam.date:official.start):exam?.date||official?.start,changes=(selectedChanges().items||[]).filter(x=>x.date>=today()&&x.date<=addDays(today(),7)),lc=w.raw?.fetchedAt;
 const hero=cur?'<p class="eb">현재 수업 · '+cur.period+'교시</p><h2>'+esc(cur.subject)+'</h2><p>'+Math.max(0,cur.m+duration-n)+'분 남음</p><div class="bar"><i style="width:'+Math.max(0,Math.min(100,(n-cur.m)/duration*100))+'%"></i></div>': '<p class="eb">수업 상태</p><h2>'+esc(!w.ok?'시간표 미수신':next?'다음 수업 대기':rows.length?'오늘 수업 시간 외':'오늘 등록된 수업 없음')+'</h2>';
-return v3Head('나의 학교생활',pref.grade+'학년 '+pref.room+'반 · '+kdate(today()))+'<div class="v3hero">'+hero+(next?'<p class="mu">다음 '+next.period+'교시 '+esc(next.subject)+' · '+esc(next.start)+'</p>':'')+'<p class="v3status">교시 길이 '+duration+'분 기준 · '+(lc?'마지막 수집 '+esc(kts(lc)):'수집 기록 없음')+'</p>'+go3('inbox','알림 센터')+' '+action('refresh','새로고침')+'</div><div class="v3grid">'+tile3('todo',examDate?dday(examDate):'미등록','다가오는 시험','exams')+tile3('todo',p.length+'개','미완료 수행평가','tasks')+tile3('chg',w.ok?changes.length+'건':'미확인','향후 7일 변경 기록')+tile3('timer',study+'분','오늘 공부')+'</div>'+card('오늘 시간표',rows.length?rows.map(l=>'<div class="v3lesson '+(cur?.period===l.period?'now':'')+'"><small>'+l.period+'교시<br>'+esc(l.start||'--')+'</small><b>'+esc(l.subject)+'</b><small>'+ (cur?.period===l.period?'수업 중':isChg(l)?'변경':'')+'</small></div>').join('')+'<div class="v3links">'+go3('tt','주간 시간표')+'</div>':'<p class="mu">받은 수업 자료가 없습니다.</p>')+card('먼저 할 일',tasks.slice(0,4).map(taskRow).join('')||'<p class="mu">미완료 할 일이 없어요.</p>')+ (pref.homePrep?card('준비물',extras.supplies.filter(x=>!x.done).slice(0,3).map(x=>'<p>'+esc(x.title)+' · '+esc(x.date||'날짜 없음')+'</p>').join('')||'<p class="mu">미완료 준비물 없음</p>'):'')+(pref.homeExam&&examDate?card('시험 일정','<b>'+esc(dday(examDate))+'</b> · '+esc(examDate)+' '+'<button class="btn" data-go="todo" data-planner="exams">시험범위 관리</button>'):'')+mealCard()+(pref.homeNotice?noticeV2():'')})}
+return v3Head('나의 학교생활',pref.grade+'학년 '+pref.room+'반 · '+kdate(today()))+'<div class="v3hero">'+hero+(next?'<p class="mu">다음 '+next.period+'교시 '+esc(next.subject)+' · '+esc(next.start)+'</p>':'')+'<p class="v3status">교시 길이 '+duration+'분 기준 · '+(lc?'마지막 수집 '+esc(kts(lc)):'수집 기록 없음')+'</p>'+go3('inbox','알림 센터'+(unread31().length?' · 새 '+unread31().length+'건':''))+' '+action('refresh','새로고침')+'</div><div class="v3grid">'+tile3('todo',examDate?dday(examDate):'미등록','다가오는 시험','exams')+tile3('todo',p.length+'개','미완료 수행평가','tasks')+tile3('chg',w.ok?changes.length+'건':'미확인','향후 7일 변경 기록')+tile3('timer',study+'분','오늘 공부')+'</div>'+card('오늘 시간표',rows.length?rows.map(l=>'<div class="v3lesson '+(cur?.period===l.period?'now':'')+'"><small>'+l.period+'교시<br>'+esc(l.start||'--')+'</small><b>'+esc(l.subject)+'</b><small>'+ (cur?.period===l.period?'수업 중':isChg(l)?'변경':'')+'</small></div>').join('')+'<div class="v3links">'+go3('tt','주간 시간표')+'</div>':'<p class="mu">받은 수업 자료가 없습니다.</p>')+card('먼저 할 일',tasks.slice(0,4).map(taskRow).join('')||'<p class="mu">미완료 할 일이 없어요.</p>')+ (pref.homePrep?card('준비물',extras.supplies.filter(x=>!x.done).slice(0,3).map(x=>'<p>'+esc(x.title)+' · '+esc(x.date||'날짜 없음')+'</p>').join('')||'<p class="mu">미완료 준비물 없음</p>'):'')+(pref.homeExam&&examDate?card('시험 일정','<b>'+esc(dday(examDate))+'</b> · '+esc(examDate)+' '+'<button class="btn" data-go="todo" data-planner="exams">시험범위 관리</button>'):'')+mealCard()+(pref.homeNotice?noticeV2():'')})}
 function more3(){safe('t-more',()=>v3Head('더보기','학교생활 도구')+'<div class="v3grid">'+[['cal','학사일정','달력·개인 일정'],['chg','변경 기록','시간표 변경'],['memo','메모','직접 기록'],['inbox','알림','마감·변경'],['settings','설정','백업·화면·학급'],['search','검색','기록 찾기']].map(x=>tile3(...x)).join('')+'</div>'+card('데이터 상태','<p>앱 버전 '+esc(APP_VERSION)+'</p><p>전체 학급 자료: '+esc(allClasses?Object.keys(allClasses.classes||{}).length+'개 학급':classError||'아직 미수신')+'</p><p class="mu">시간표와 나이스는 서로 별도로 수집됩니다. '+esc(selectedTT()?.status||'미수신')+'</p>'+go3('settings','설정 및 백업')))}
-function inbox3(){safe('t-inbox',()=>v3Head('알림 센터','앱 안에서 확인')+card('다가오는 마감',ordered3().filter(x=>isYmd(x.due)&&dayDiff(x.due)<=7).map(taskRow).join('')||'<p class="mu">마감 임박 항목 없음</p>')+card('시간표 변경',(selectedChanges().items||[]).filter(x=>x.date>=today()&&x.date<=addDays(today(),7)).map(x=>'<div class="it"><div class="tx"><b>'+esc(x.date)+' · '+esc(x.period)+'교시</b><p>'+esc(x.before?.subject||'미확인')+' → '+esc(x.after?.subject||'없음')+'</p></div></div>').join('')||'<p class="mu">수신된 변경 기록 없음</p>')+noticeV2())}
+function inbox3(){safe('t-inbox',()=>v3Head('알림 센터','시간표 변동 · 마감')+changeInbox31()+card('다가오는 마감',ordered3().filter(x=>isYmd(x.due)&&dayDiff(x.due)<=7).map(taskRow).join('')||'<p class="mu">마감 임박 항목 없음</p>')+noticeV2())}
 let query3='';
 function searchResults3(){const q=query3.trim().toLowerCase();if(!q)return '<p class="mu">과목, 제목, 내용 또는 날짜를 검색하세요.</p>';const groups=[['tasks','todo','할 일'],['events','cal','일정'],['notes','memo','메모'],['study','timer','공부']];const matches=[];for(const [key,tab,label]of groups)for(const x of S.items[key])if([x.title,x.subject,x.body,x.memo,x.date,x.due].some(v=>String(v||'').toLowerCase().includes(q)))matches.push({tab,planner:tab==='todo'?'tasks':'',label,title:x.title||x.subject||'공부 기록',sub:x.date||x.due||''});for(const x of extras.exams)if([x.subject,x.scope,x.date].some(v=>String(v||'').toLowerCase().includes(q)))matches.push({tab:'todo',planner:'exams',label:'시험',title:x.subject,sub:x.scope});for(const x of extras.supplies)if(String(x.title||'').toLowerCase().includes(q))matches.push({tab:'todo',planner:'supplies',label:'준비물',title:x.title,sub:x.date});return matches.slice(0,100).map(x=>'<button class="btn v3result" data-go="'+x.tab+'"'+(x.planner?' data-planner="'+x.planner+'"':'')+'><b>'+esc(x.title)+'</b> · '+esc(x.label)+'<br><small>'+esc(x.sub)+'</small></button>').join('')||'<p class="mu">검색 결과 없음</p>'}
 function search3(){safe('t-search',()=>v3Head('통합 검색','내 기기 기록')+card('검색','<input class="v3search" id="v3-query" value="'+esc(query3)+'" placeholder="검색어"><div id="v3-results">'+searchResults3()+'</div>'))}
@@ -639,12 +708,13 @@ document.addEventListener('click',ev=>{
   else if(d.newsclose){$('news')?.remove();lsSet('seenVersion',APP_VERSION)}
   else if(d.meal){S.mealView=d.meal;render()}
   else if(d.alert){setAlerts(d.alert==='on')}
-  else if(d.min){T.min=+d.min;tSave();render()}
+  else if(d.min){if(T.sid)return;T.min=+d.min;tSave();render()}
   else if(d.t){
-    if(d.t==='start'){T={min:T.min,subject:($('tsub')?.value||'').trim(),startedAt:Date.now(),acc:0,sid:'s'+uid()};$('t-timer').dataset.done=''}
-    else if(d.t==='pause'&&T.startedAt){T.acc+=Date.now()-T.startedAt;T.startedAt=null}
-    else if(d.t==='resume'&&T.sid){T.startedAt=Date.now()}
-    else if(d.t==='reset'){T={min:T.min,subject:T.subject,startedAt:null,acc:0,sid:null}}
+    if(d.t==='start'&&!T.sid){const n=Number($('focus-min')?.value||T.min);if(!Number.isInteger(n)||n<1||n>180){alert('집중 시간은 1~180분으로 입력해 주세요.');return}T={min:n,subject:($('tsub')?.value||'').trim(),startedAt:Date.now(),acc:0,sid:'s'+uid()};focusDone=null;lsSet('focus.done',null)}
+    else if(d.t==='pause'&&T.startedAt){T.acc=tElapsed();T.startedAt=null}
+    else if(d.t==='resume'&&T.sid&&!T.startedAt){T.startedAt=Date.now()}
+    else if(d.t==='finish'&&T.sid){if(tElapsed()<60e3){alert('1분 이상 집중한 기록부터 저장할 수 있어요.');return}if(!confirm('지금까지 집중한 시간을 저장하고 종료할까요?'))return;if(!finishFocus(true))return}
+    else if(d.t==='reset'&&T.sid){if(!confirm('현재 집중 시간을 기록하지 않고 초기화할까요?'))return;T={min:T.min,subject:T.subject,startedAt:null,acc:0,sid:null}}
     tSave();render()}
 });
 document.addEventListener('submit',ev=>{
@@ -660,7 +730,7 @@ document.addEventListener('submit',ev=>{
   S.edit[k]=null;save(k,item);
 });
 setInterval(tick,500);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){tFinishIfDue();renderBackground3()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){tFinishIfDue();renderBackground3();notifyV2()}});
 setInterval(()=>{if(S.tab==='home'&&document.visibilityState==='visible')renderBackground3()},5*60e3);
 
 /* ===== db 연결 ===== */
@@ -672,6 +742,9 @@ function watchMonth(ym){
 function noDb(msg){S.mode='local';for(const k of['tt','chg','meals'])if(S.official[k]===undefined)S.official[k]=null;const t=today().slice(0,7);for(const ym of[t,addMonths(t,1),S.calMonth])if(S.official.sched[ym]===undefined)S.official.sched[ym]=null;setSync(msg,true);render()}
 loadLocal();tFinishIfDue();render();loadClasses();loadNotices();
 if(lsGet('seenVersion')!==APP_VERSION)showNews(false);
+function openInbox31(){document.querySelector('nav [data-go="more"]')?.click();document.querySelector('#t-more [data-go="inbox"]')?.click()}
+if(location.hash==='#inbox'){openInbox31();history.replaceState(null,'',location.pathname+location.search)}
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='OPEN_INBOX')openInbox31()});
 (async()=>{try{const dk=await window.claude?.use?.('desktop');const st=dk&&!dk.fs?await dk.install?.state?.():null;if(st==='available'){S.install=st;render()}}catch{}})();
 (async()=>{
   const timer=setTimeout(()=>{if(!S.ready)setSync('저장소 응답이 늦어요. 이 기기에 저장된 자료를 보여 주고 있어요.',true)},10000);
@@ -682,7 +755,7 @@ if(lsGet('seenVersion')!==APP_VERSION)showNews(false);
   db.doc('official/timetable').onSnapshot(s=>{S.official.tt=s.exists?s.data():null;renderBackground3()},()=>{S.official.tt=null;renderBackground3()});
   db.doc('official/meals').onSnapshot(s=>{S.official.meals=s.exists?s.data():null;renderBackground3()},()=>{S.official.meals=null;renderBackground3()});
   db.doc('alerts/deadlines').onSnapshot(s=>{if(!s.metadata.fromCache){S.alerts=s.exists?s.data():null;syncAlerts()}renderBackground3()},()=>{});
-  db.doc('official/changes').onSnapshot(s=>{S.official.chg=s.exists?s.data():null;renderBackground3()},()=>{S.official.chg=null;renderBackground3()});
+  db.doc('official/changes').onSnapshot(s=>{S.official.chg=s.exists?s.data():null;renderBackground3();notifyV2()},()=>{S.official.chg=null;renderBackground3()});
   const t=today().slice(0,7);watchMonth(t);watchMonth(addMonths(t,1));
   if(!id){clearTimeout(timer);S.mode='local';setSync(window.__PWA?'개인 기록은 이 휴대폰에만 저장돼요 · 시간표·급식·학사일정은 자동 갱신':'로그인 정보가 없어 개인 자료는 이 기기에만 저장돼요.',!window.__PWA);return}
   S.isOwner=!!(await user.isOwner?.().catch(()=>false));
