@@ -40,6 +40,9 @@ tap_label "설정"
 adb exec-out screencap -p > android/test-output/settings.png
 tap_label "학교생활"
 sleep 5
+adb exec-out screencap -p > android/test-output/web-dialog.png
+# Dismiss first-run version dialog before inspecting the actual legacy home.
+tap_label "확인"
 adb exec-out screencap -p > android/test-output/web.png
 tap_label "‹  학교 화면으로 돌아가기"
 adb shell pidof "$pkg"
