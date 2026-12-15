@@ -90,7 +90,7 @@ jobs:
               await page.locator('#reminderLead').selectOption('15');
               assert.equal(await page.evaluate(()=>localStorage.getItem('wee.reminder.v07')),'15');
               await page.locator('[data-act="check-update"]').click();
-              await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('현재 최신 버전입니다 (0.8)'));
+              await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('현재 최신 버전입니다 (0.9)'));
               assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.backup.v06')).state.slots.some(s=>s.time==='08:15')));
               assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.previous.v06')).state.slots.some(s=>s.time==='08:00')));
               const download=page.waitForEvent('download');
@@ -111,7 +111,18 @@ jobs:
               await page.locator('[data-go="school"]').first().click();
               await page.locator('#feedClass').waitFor();
               await page.getByText('인천 위(Wee)센터 소식',{exact:true}).waitFor();
-              await page.getByText('연수 안내 테스트',{exact:true}).waitFor();
+              await page.locator('#allNewsSource').selectOption('incheon');
+              await page.locator('#allNewsQuery').fill('연수 안내 테스트');
+              await page.locator('#allNewsResults a').filter({hasText:'연수 안내 테스트'}).waitFor();
+              await page.locator('#allNewsResults [data-act="toggle-news"]').click();
+              await page.locator('[data-act="news-saved"]').click();
+              await page.locator('#allNewsResults a').filter({hasText:'연수 안내 테스트'}).waitFor();
+              assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.public.saved.v09')).length),1);
+              await page.locator('#allNewsResults [data-act="toggle-news"]').click();
+              assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.public.saved.v09')).length),0);
+              await page.locator('[data-act="news-saved"]').click();
+              await page.locator('#allNewsSource').selectOption('all');
+              await page.locator('#allNewsQuery').fill('');
               await page.waitForFunction(()=>document.querySelector('#feedClass')?.options.length>0);
               await page.locator('[data-go="home"]').first().click();
               await page.screenshot({path:'/tmp/wee-'+(mobile?'mobile':'desktop')+'.png',fullPage:true});
