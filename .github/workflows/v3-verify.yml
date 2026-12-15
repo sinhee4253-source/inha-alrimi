@@ -1,7 +1,7 @@
 name: V3 development verification
 on:
   push:
-    branches: ['friday/alrimi-v3', 'friday/focus-notifications', 'friday/ui-polish-33', 'friday/alrimi-34', 'friday/connect-35', 'friday/share-link-36', 'friday/modules-37', 'friday/easy-share-38', 'friday/native-ui-39']
+    branches: ['friday/alrimi-v3', 'friday/focus-notifications', 'friday/ui-polish-33', 'friday/alrimi-34', 'friday/connect-35', 'friday/share-link-36', 'friday/modules-37', 'friday/easy-share-38', 'friday/native-ui-39', 'friday/android-40']
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,3 +44,26 @@ jobs:
           trap 'kill "$server" || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/index.html > /dev/null && break; sleep 1; done
           node sync/test/mobile-smoke.mjs
+          cd sync
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true});
+          const page=await browser.newPage({viewport:{width:1440,height:900}});
+          await page.goto('http://127.0.0.1:8765/index.html');
+          await page.waitForSelector('[data-home-module37]');
+          assert.equal(await page.locator('nav.bn').evaluate(n=>getComputedStyle(n).flexDirection),'column');
+          assert.equal(await page.locator('#t-home').evaluate(n=>getComputedStyle(n).display),'grid');
+          const close=page.locator('[data-newsclose]');
+          if(await close.isVisible())await close.click();
+          await page.locator('nav.bn [data-go="todo"]').click();
+          await page.locator('#t-todo').waitFor({state:'visible'});
+          await page.locator('nav.bn [data-go="settings"]').click();
+          await page.locator('#t-settings').waitFor({state:'visible'});
+          assert.equal(await page.locator('nav.bn [aria-current="page"]').count(),1);
+          await page.setViewportSize({width:390,height:844});
+          assert.equal(await page.locator('nav.bn .desktop50').first().isVisible(),false);
+          assert.equal(await page.locator('nav.bn').evaluate(n=>getComputedStyle(n).display),'grid');
+          await browser.close();
+          console.log('Desktop layout, shared routes and mobile resize passed');
+          JS
