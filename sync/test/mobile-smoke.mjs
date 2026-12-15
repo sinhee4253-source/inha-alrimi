@@ -11,7 +11,7 @@ try{
   await page.route('**/data/notices.json?*',r=>r.fulfill({json:{boards:{}}}));
   await page.goto('http://127.0.0.1:8765/index.html');
   await page.locator('[data-newsclose]').click();
-  assert.equal(await page.locator('nav.bn button').count(),5);
+  assert.equal(await page.locator('nav.bn button:visible').count(),5);
   assert.match(await page.locator('#t-home h1').innerText(),/인하부고 알리미/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.equal(await page.evaluate(()=>typeof window.claude), 'undefined');
