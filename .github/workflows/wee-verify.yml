@@ -65,6 +65,26 @@ jobs:
               await page.waitForFunction(()=>document.querySelector('.agenda-card')?.textContent.includes('08:15'));
               assert.equal(await page.locator('.agenda-card .agenda-row').filter({hasText:'08:00'}).count(),0);
               await page.screenshot({path:'/tmp/wee-calendar-'+(mobile?'mobile':'desktop')+'.png',fullPage:true});
+              await page.locator('[data-go="resources"]').first().click();
+              await page.locator('[data-act="check-update"]').click();
+              await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('현재 최신 버전입니다 (0.6)'));
+              assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.backup.v06')).state.slots.some(s=>s.time==='08:15')));
+              assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.previous.v06')).state.slots.some(s=>s.time==='08:00')));
+              const download=page.waitForEvent('download');
+              await page.locator('[data-act="backup-download"]').click();
+              const saved=await download;
+              assert.match(saved.suggestedFilename(),/^wee-backup-/);
+              const payload=JSON.parse(fs.readFileSync(await saved.path(),'utf8'));
+              assert.ok(payload.state.slots.some(s=>s.time==='08:15'));
+              page.once('dialog',d=>d.accept());
+              await page.locator('[data-act="backup-prev"]').click();
+              await page.waitForFunction(()=>JSON.parse(localStorage.getItem('wee.demo.v01')).slots.some(s=>s.time==='08:00'));
+              page.once('dialog',d=>d.accept());
+              await page.locator('#backupFile').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
+              await page.waitForFunction(()=>JSON.parse(localStorage.getItem('wee.demo.v01')).slots.some(s=>s.time==='08:15'));
+              await page.reload();
+              await page.waitForFunction(()=>JSON.parse(localStorage.getItem('wee.demo.v01')).slots.some(s=>s.time==='08:15'));
+
               await page.locator('[data-go="school"]').first().click();
               await page.locator('#feedClass').waitFor();
               await page.waitForFunction(()=>document.querySelector('#feedClass')?.options.length>0);
