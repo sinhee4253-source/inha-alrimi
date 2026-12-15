@@ -27,5 +27,19 @@
       "sizes": "512x512",
       "type": "image/png"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "오늘 일정",
+      "url": "./#schedule"
+    },
+    {
+      "name": "학교 소식",
+      "url": "./#school"
+    },
+    {
+      "name": "오늘 업무",
+      "url": "./#home"
+    }
   ]
 }
