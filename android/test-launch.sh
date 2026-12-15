@@ -63,6 +63,7 @@ PY
   sleep 2
 fi
 adb exec-out screencap -p > android/test-output/web.png
+adb logcat -d -s InhaRoute:I | grep -F "Opened verified tab: todo"
 python3 - <<'PY'
 from pathlib import Path
 assert Path('android/test-output/web-dialog.png').read_bytes()!=Path('android/test-output/web.png').read_bytes(), 'Web dialog did not change after tap'
@@ -72,6 +73,7 @@ adb exec-out screencap -p > android/test-output/life-return.png
 tap_label "학습 기록"
 sleep 3
 adb exec-out screencap -p > android/test-output/study.png
+adb logcat -d -s InhaRoute:I | grep -F "Opened verified tab: timer"
 tap_label "오늘"
 adb shell pidof "$pkg"
 adb logcat -d -b crash | tee /tmp/inha-crashes.txt
