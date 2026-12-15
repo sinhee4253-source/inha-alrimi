@@ -1,7 +1,7 @@
 name: Wee Class PWA verification
 on:
   push:
-    branches: ['friday/wee-pwa', 'friday/wee-calendar-05', 'friday/wee-07']
+    branches: ['friday/wee-pwa', 'friday/wee-calendar-05', 'friday/wee-07', 'friday/wee-08']
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +35,12 @@ jobs:
           import assert from 'node:assert/strict';
           import {chromium} from 'playwright';
           import {parseBoard} from './scripts/wee-news.js';
+          import {parseIncheon} from './scripts/wee-incheon.js';
+          const regional=parseIncheon('<table><tr><td>공지</td><td>연수 안내 테스트</td><td>작성자</td><td>2026.12.15.</td><td>5</td></tr></table>');
+          assert.equal(regional[0].date,'2026-12-15');
+          assert.equal(regional[0].pinned,true);
+          assert.equal(parseIncheon('<html>error</html>').length,0);
+          fs.writeFileSync('../data/wee-incheon.json',JSON.stringify({status:'ok',checkedAt:new Date().toISOString(),items:regional}));
           assert.equal(parseBoard('<table><tr><td>1</td><td>연수 안내 테스트</td><td>첨부</td><td>2026-12-15</td></tr></table>')[0].title,'연수 안내 테스트');
           assert.equal(parseBoard('<html>error</html>').length,0);
           const data=JSON.parse(fs.readFileSync('../data/official.json','utf8'));
@@ -84,7 +90,7 @@ jobs:
               await page.locator('#reminderLead').selectOption('15');
               assert.equal(await page.evaluate(()=>localStorage.getItem('wee.reminder.v07')),'15');
               await page.locator('[data-act="check-update"]').click();
-              await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('현재 최신 버전입니다 (0.7)'));
+              await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('현재 최신 버전입니다 (0.8)'));
               assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.backup.v06')).state.slots.some(s=>s.time==='08:15')));
               assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.previous.v06')).state.slots.some(s=>s.time==='08:00')));
               const download=page.waitForEvent('download');
@@ -104,6 +110,8 @@ jobs:
 
               await page.locator('[data-go="school"]').first().click();
               await page.locator('#feedClass').waitFor();
+              await page.getByText('인천 위(Wee)센터 소식',{exact:true}).waitFor();
+              await page.getByText('연수 안내 테스트',{exact:true}).waitFor();
               await page.waitForFunction(()=>document.querySelector('#feedClass')?.options.length>0);
               await page.locator('[data-go="home"]').first().click();
               await page.screenshot({path:'/tmp/wee-'+(mobile?'mobile':'desktop')+'.png',fullPage:true});
