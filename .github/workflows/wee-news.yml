@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['sync/scripts/wee-news.js', '.github/workflows/wee-news.yml']
+    paths: ['sync/scripts/wee-news.js', 'sync/scripts/wee-incheon.js', '.github/workflows/wee-news.yml']
 permissions:
   contents: write
 concurrency:
@@ -22,10 +22,13 @@ jobs:
           node-version: '22'
       - run: npm ci --omit=dev
         working-directory: sync
-      - run: node sync/scripts/wee-news.js data/wee-news.json
+      - name: Collect national and regional feeds independently
+        run: |
+          node sync/scripts/wee-news.js data/wee-news.json || echo 'National source failed; previous data retained'
+          node sync/scripts/wee-incheon.js data/wee-incheon.json || echo 'Regional source failed; previous data retained'
       - name: Save verified public notices
         run: |
-          git add data/wee-news.json
+          git add data
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name="inha-alrimi-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Wee public notices refresh"
           git pull --rebase
