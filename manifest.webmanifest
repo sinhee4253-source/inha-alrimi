@@ -29,7 +29,7 @@
   "display_override": [
     "standalone"
   ],
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "shortcuts": [
     {
       "name": "오늘 시간표",
