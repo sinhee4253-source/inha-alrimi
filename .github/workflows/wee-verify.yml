@@ -1,0 +1,73 @@
+name: Wee Class PWA verification
+on:
+  push:
+    branches: ['friday/wee-pwa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check app syntax
+        run: |
+          node --check wee/sw.js
+          node --input-type=module -e "import fs from 'node:fs'; new Function(fs.readFileSync('wee/index.html','utf8').match(/<script>([\\s\\S]*)<\\/script>/)[1]);"
+      - name: Install browser test tools
+        working-directory: sync
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium --with-deps
+      - name: Desktop, mobile, live-data fixture and offline verification
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/wee-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/wee/ >/dev/null && break; sleep 1; done
+          cd sync
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          const data=JSON.parse(fs.readFileSync('../data/official.json','utf8'));
+          const days=data.docs['official/meals'].days;
+          const date=Object.keys(days).filter(d=>days[d].some(m=>m.type==='중식'&&m.dishes?.length)).sort().at(0);
+          assert.ok(date,'no lunch fixture');
+          const lunch=days[date].find(m=>m.type==='중식');
+          const browser=await chromium.launch();
+          try {
+            for(const mobile of [false,true]){
+              const ctx=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1440,height:900}});
+              const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+              await page.clock.setFixedTime(new Date(date+'T11:40:00+09:00'));
+              await page.goto('http://127.0.0.1:8765/wee/');
+              await page.waitForFunction(d=>document.getElementById('mealHome')?.textContent.includes(d),lunch.dishes[0]);
+              assert.match(await page.locator('#mealHome').innerText(),/오늘의 급식/);
+              assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+              await page.locator('[data-go="school"]').first().click();
+              await page.locator('#feedClass').waitFor();
+              await page.waitForFunction(()=>document.querySelector('#feedClass')?.options.length>0);
+              await page.locator('[data-go="home"]').first().click();
+              await page.screenshot({path:'/tmp/wee-'+(mobile?'mobile':'desktop')+'.png',fullPage:true});
+              await page.evaluate(()=>navigator.serviceWorker.ready);
+              await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+              await ctx.setOffline(true);
+              await page.reload();
+              await page.waitForFunction(d=>document.getElementById('mealHome')?.textContent.includes(d),lunch.dishes[0]);
+              assert.deepEqual(errors,[]);
+              await ctx.close();
+            }
+          }finally{await browser.close()}
+          console.log('Wee desktop, mobile, school feed and offline checks passed');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wee-pwa-screens
+          path: /tmp/wee-*.png
+          if-no-files-found: ignore
