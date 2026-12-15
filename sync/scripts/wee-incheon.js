@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import {load} from 'cheerio';
 import {pathToFileURL} from 'node:url';
-export const SOURCE='https://www.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033';
+export const SOURCE='https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033';
 export function parseIncheon(html){
  const $=load(html),items=[];
  $('tr').each((_,tr)=>{
