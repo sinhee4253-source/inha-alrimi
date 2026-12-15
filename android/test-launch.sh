@@ -68,13 +68,35 @@ python3 - <<'PY'
 from pathlib import Path
 assert Path('android/test-output/web-dialog.png').read_bytes()!=Path('android/test-output/web.png').read_bytes(), 'Web dialog did not change after tap'
 PY
-tap_label "학교생활"
+# The embedded WebView sometimes suppresses native siblings from the UI dump.
+# Use the visible native navigation bar from the verified screenshot if needed.
+tap_native_nav() {
+  local name="$1" index="$2"
+  if tap_label "$name"; then return 0; fi
+  adb exec-out screencap -p > /tmp/inha-native-nav.png
+  local xy
+  xy=$(python3 - "$index" <<'PY'
+import struct,sys
+with open('/tmp/inha-native-nav.png','rb') as f:
+    h=f.read(24)
+w,h=struct.unpack('>II',h[16:24])
+print(int(w*(0.125+0.25*int(sys.argv[1]))),int(h*0.935))
+PY
+)
+  adb shell input tap $xy
+  sleep 2
+}
+tap_native_nav "학교생활" 2
 adb exec-out screencap -p > android/test-output/life-return.png
 tap_label "학습 기록"
 sleep 3
 adb exec-out screencap -p > android/test-output/study.png
 adb logcat -d -s InhaRoute:I | grep -F "Opened verified tab: timer"
-tap_label "오늘"
+tap_native_nav "오늘" 0
+adb shell uiautomator dump /sdcard/inha-ui.xml >/dev/null
+adb pull /sdcard/inha-ui.xml /tmp/inha-ui.xml >/dev/null
+grep -F "오늘 시간표" /tmp/inha-ui.xml >/dev/null
+adb exec-out screencap -p > android/test-output/today-return.png
 adb shell pidof "$pkg"
 adb logcat -d -b crash | tee /tmp/inha-crashes.txt
 if grep -q "Process: $pkg" /tmp/inha-crashes.txt; then exit 1; fi
