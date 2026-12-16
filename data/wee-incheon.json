@@ -1,0 +1,73 @@
+{
+  "status": "ok",
+  "source": "https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033",
+  "checkedAt": "2026-12-16T08:04:12.425Z",
+  "lastAttemptAt": "2026-12-16T08:04:12.425Z",
+  "lastAttemptStatus": "ok",
+  "items": [
+    {
+      "id": "incheon:3383815",
+      "title": "2026 전문상담순회교사 매체활용 상담 연수",
+      "date": "2026-09-04",
+      "url": "https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033",
+      "source": "인천 통합 위센터",
+      "pinned": false
+    },
+    {
+      "id": "incheon:3383821",
+      "title": "2026학년도 위(Wee)센터 전문인력 소진회복 프로그램",
+      "date": "2026-09-04",
+      "url": "https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033",
+      "source": "인천 통합 위센터",
+      "pinned": false
+    },
+    {
+      "id": "incheon:3383820",
+      "title": "2026학년도 2학기 전문상담교사 및 전문상담사 상담 ‧ 심리검사 집단 수퍼비전 운영계획",
+      "date": "2026-09-04",
+      "url": "https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033",
+      "source": "인천 통합 위센터",
+      "pinned": false
+    },
+    {
+      "id": "incheon:3383729",
+      "title": "2026 전문상담순회교사 학생사례관리 역량강화 MMPI워크샵",
+      "date": "2026-09-04",
+      "url": "https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033",
+      "source": "인천 통합 위센터",
+      "pinned": false
+    },
+    {
+      "id": "incheon:3383244",
+      "title": "2026학년도 통합위(Wee)센터 미술치료 프로그램 「마음캔버스」 운영 계획",
+      "date": "2026-09-01",
+      "url": "https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033",
+      "source": "인천 통합 위센터",
+      "pinned": false
+    },
+    {
+      "id": "incheon:3372852",
+      "title": "2026학년도 미술치료 프로그램 1차 공개사례 수퍼비전 운영계획",
+      "date": "2026-05-29",
+      "url": "https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033",
+      "source": "인천 통합 위센터",
+      "pinned": false
+    },
+    {
+      "id": "incheon:3372850",
+      "title": "2026년 전문상담교사 및 전문상담사 1학기 상담·심리검사 집단 수퍼비전 운영 계획",
+      "date": "2026-05-29",
+      "url": "https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033",
+      "source": "인천 통합 위센터",
+      "pinned": false
+    },
+    {
+      "id": "incheon:3370733",
+      "title": "2026학년도 인천광역시교육청 통합 위(Wee)센터 정신과 자문의 특강 운영 안내-중고등학교",
+      "date": "2026-05-08",
+      "url": "https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033",
+      "source": "인천 통합 위센터",
+      "pinned": false
+    }
+  ]
+}
