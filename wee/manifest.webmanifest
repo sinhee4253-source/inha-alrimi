@@ -3,7 +3,7 @@
   "name": "위클래스 알리미",
   "short_name": "위클래스",
   "lang": "ko",
-  "description": "학교 공개 정보 및 가상 상담실 업무 흐름을 확인하는 교사용 시연판",
+  "description": "학교·기관 공개 정보 조회와 가상 상담실 업무 흐름을 시연하는 앱",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -29,6 +29,10 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "교사용 공개 정보",
+      "url": "./#public"
+    },
     {
       "name": "오늘 일정",
       "url": "./#schedule"
