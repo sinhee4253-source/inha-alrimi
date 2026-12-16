@@ -3,7 +3,7 @@
   "name": "위클래스 알리미",
   "short_name": "위클래스",
   "lang": "ko",
-  "description": "학교 공개 정보 및 상담실 업무 지원 시제품",
+  "description": "학교 공개 정보 및 가상 상담실 업무 흐름을 확인하는 교사용 시연판",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -40,6 +40,10 @@
     {
       "name": "오늘 업무",
       "url": "./#home"
+    },
+    {
+      "name": "사용 안내",
+      "url": "./#guide"
     }
   ]
 }
