@@ -1,7 +1,7 @@
 name: Wee Class PWA verification
 on:
   push:
-    branches: ['friday/wee-pwa', 'friday/wee-calendar-05', 'friday/wee-07', 'friday/wee-08']
+    branches: ['friday/wee-pwa', 'friday/wee-calendar-05', 'friday/wee-07', 'friday/wee-08', 'friday/wee-010']
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,6 +40,10 @@ jobs:
           assert.equal(regional[0].date,'2026-12-15');
           assert.equal(regional[0].pinned,true);
           assert.equal(parseIncheon('<html>error</html>').length,0);
+          const gallery=parseIncheon(`<div id="subContent"><a onclick="goDetail(document.getElementById('srchForm'), '3383815');" title="공개 연수 안내 테스트"><p><em>공개 연수 안내 테스트</em></p><span class="date"><em>작성일</em>2026.09.04.</span></a></div>`);
+          assert.equal(gallery.length,1);
+          assert.equal(gallery[0].id,'incheon:3383815');
+          assert.equal(gallery[0].date,'2026-09-04');
           fs.writeFileSync('../data/wee-incheon.json',JSON.stringify({status:'ok',checkedAt:new Date().toISOString(),items:regional}));
           assert.equal(parseBoard('<table><tr><td>1</td><td>연수 안내 테스트</td><td>첨부</td><td>2026-12-15</td></tr></table>')[0].title,'연수 안내 테스트');
           assert.equal(parseBoard('<html>error</html>').length,0);
@@ -90,7 +94,7 @@ jobs:
               await page.locator('#reminderLead').selectOption('15');
               assert.equal(await page.evaluate(()=>localStorage.getItem('wee.reminder.v07')),'15');
               await page.locator('[data-act="check-update"]').click();
-              await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('현재 최신 버전입니다 (0.9)'));
+              await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('현재 최신 버전입니다 (0.10)'));
               assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.backup.v06')).state.slots.some(s=>s.time==='08:15')));
               assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.previous.v06')).state.slots.some(s=>s.time==='08:00')));
               const download=page.waitForEvent('download');
@@ -114,6 +118,11 @@ jobs:
               await page.locator('#allNewsSource').selectOption('incheon');
               await page.locator('#allNewsQuery').fill('연수 안내 테스트');
               await page.locator('#allNewsResults a').filter({hasText:'연수 안내 테스트'}).waitFor();
+              await page.locator('#allNewsResults [data-act="news-read"]').click();
+              await page.locator('[data-act="news-unread"]').click();
+              assert.equal(await page.locator('#allNewsResults a').count(),0);
+              await page.locator('[data-act="news-unread"]').click();
+              await page.locator('#allNewsResults [data-act="news-read"]').click();
               await page.locator('#allNewsResults [data-act="toggle-news"]').click();
               await page.locator('[data-act="news-saved"]').click();
               await page.locator('#allNewsResults a').filter({hasText:'연수 안내 테스트'}).waitFor();
