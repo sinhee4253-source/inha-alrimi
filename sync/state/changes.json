@@ -78,5 +78,37 @@
   },
   "detectedAt": "2026-12-10T11:31:51.276Z",
   "weekStart": "2026-12-07"
+ },
+ {
+  "key": "[\"diff\",\"2026-12-16\",3,\"실험2 · 권현자\",\"실험2 · 박정은\"]",
+  "kind": "diff",
+  "date": "2026-12-16",
+  "period": 3,
+  "before": {
+   "subject": "실험2",
+   "teacher": "권현자"
+  },
+  "after": {
+   "subject": "실험2",
+   "teacher": "박정은"
+  },
+  "detectedAt": "2026-12-16T06:57:32.635Z",
+  "weekStart": "2026-12-14"
+ },
+ {
+  "key": "[\"diff\",\"2026-12-18\",4,\"통과2C · 권현자\",\"통과2C · 박정은\"]",
+  "kind": "diff",
+  "date": "2026-12-18",
+  "period": 4,
+  "before": {
+   "subject": "통과2C",
+   "teacher": "권현자"
+  },
+  "after": {
+   "subject": "통과2C",
+   "teacher": "박정은"
+  },
+  "detectedAt": "2026-12-16T06:57:32.635Z",
+  "weekStart": "2026-12-14"
  }
 ]

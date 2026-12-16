@@ -392,7 +392,7 @@
    "classNum": 7
   },
   "source": "컴시간 알리미 (학생용 공개 시간표)",
-  "sourceUpdatedAt": "2026-12-15 15:38:08",
+  "sourceUpdatedAt": "2026-12-16 15:32:18",
   "periods": [
    {
     "period": 1,
@@ -575,7 +575,7 @@
       "period": 3,
       "status": "lesson",
       "subject": "실험2",
-      "teacher": "권현자",
+      "teacher": "박정은",
       "changed": false,
       "original": null
      },
@@ -709,7 +709,7 @@
       "period": 4,
       "status": "lesson",
       "subject": "통과2C",
-      "teacher": "권현자",
+      "teacher": "박정은",
       "changed": false,
       "original": null
      },
@@ -740,7 +740,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-16T06:05:55.336Z",
+  "fetchedAt": "2026-12-16T06:57:32.632Z",
   "stale": false,
   "fixture": false
  }
