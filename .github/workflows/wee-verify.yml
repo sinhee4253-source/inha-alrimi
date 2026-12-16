@@ -1,7 +1,7 @@
 name: Wee Class PWA verification
 on:
   push:
-    branches: ['friday/wee-pwa', 'friday/wee-calendar-05', 'friday/wee-07', 'friday/wee-08', 'friday/wee-010']
+    branches: ['friday/wee-pwa', 'friday/wee-calendar-05', 'friday/wee-07', 'friday/wee-08', 'friday/wee-010', 'friday/wee-release-100']
   workflow_dispatch:
 permissions:
   contents: read
@@ -63,6 +63,13 @@ jobs:
               assert.match(await page.locator('#mealHome').innerText(),/오늘의 급식/);
               assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
               assert.match(await page.locator('.daily07').innerText(),/오늘의 업무 브리핑/);
+              await page.locator('header [data-act="open-guide"]').click();
+              await page.locator('#teacherGuide[open]').waitFor();
+              assert.match(await page.locator('#teacherGuide').innerText(),/학교에서 공인한 상담 시스템은 아닙니다/);
+              assert.equal(await page.locator('#teacherGuide').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
+              await page.screenshot({path:'/tmp/wee-guide-'+(mobile?'mobile':'desktop')+'.png'});
+              await page.locator('[data-act="close-guide"]').click();
+              await page.locator('#teacherGuide').waitFor({state:'hidden'});
               await page.locator('[data-act="quick-slot"]').click();
               await page.locator('#slotEditor').waitFor({state:'visible'});
               await page.locator('[data-act="slot-close"]').click();
@@ -94,7 +101,7 @@ jobs:
               await page.locator('#reminderLead').selectOption('15');
               assert.equal(await page.evaluate(()=>localStorage.getItem('wee.reminder.v07')),'15');
               await page.locator('[data-act="check-update"]').click();
-              await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('현재 최신 버전입니다 (0.10)'));
+              await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('현재 최신 버전입니다 (1.0)'));
               assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.backup.v06')).state.slots.some(s=>s.time==='08:15')));
               assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('wee.previous.v06')).state.slots.some(s=>s.time==='08:00')));
               const download=page.waitForEvent('download');
@@ -133,6 +140,16 @@ jobs:
               await page.locator('#allNewsSource').selectOption('all');
               await page.locator('#allNewsQuery').fill('');
               await page.waitForFunction(()=>document.querySelector('#feedClass')?.options.length>0);
+              assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+              const selectedClass=await page.locator('#feedClass').evaluate(el=>el.options[Math.min(1,el.options.length-1)].value);
+              await page.locator('#feedClass').selectOption(selectedClass);
+              assert.equal(await page.evaluate(()=>localStorage.getItem('wee.public.class.v1')),selectedClass);
+              await page.screenshot({path:'/tmp/wee-news-'+(mobile?'mobile':'desktop')+'.png',fullPage:true});
+              await page.goto('http://127.0.0.1:8765/wee/#guide');
+              await page.locator('#teacherGuide[open]').waitFor();
+              await page.locator('[data-act="guide-public"]').click();
+              await page.locator('#allNewsSource').waitFor();
+              await page.waitForFunction(c=>document.querySelector('#feedClass')?.value===c,selectedClass);
               await page.locator('[data-go="home"]').first().click();
               await page.screenshot({path:'/tmp/wee-'+(mobile?'mobile':'desktop')+'.png',fullPage:true});
               await page.evaluate(()=>navigator.serviceWorker.ready);
