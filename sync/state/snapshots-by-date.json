@@ -468,5 +468,240 @@
     "teacher": null
    }
   ]
+ },
+ "2026-12-28": {
+  "fetchedAt": "2026-12-18T17:57:11.790Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "국어2B",
+    "teacher": "이강복"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "미창",
+    "teacher": "서용석"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "미창",
+    "teacher": "서용석"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "학교자율",
+    "teacher": "학교자율"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "통과2C",
+    "teacher": "박정은"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "진로",
+    "teacher": "황지현"
+   },
+   {
+    "period": 7,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   }
+  ]
+ },
+ "2026-12-29": {
+  "fetchedAt": "2026-12-18T17:57:11.790Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "체육2",
+    "teacher": "한종윤"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "국사2",
+    "teacher": "신인선"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "공영2B",
+    "teacher": "김주현"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "통사2D",
+    "teacher": "오재성"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "통과2A",
+    "teacher": "조은희"
+   },
+   {
+    "period": 7,
+    "status": "lesson",
+    "subject": "국어2A",
+    "teacher": "김지환"
+   }
+  ]
+ },
+ "2026-12-30": {
+  "fetchedAt": "2026-12-18T17:57:11.790Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "lesson",
+    "subject": "공영2B",
+    "teacher": "김주현"
+   },
+   {
+    "period": 2,
+    "status": "lesson",
+    "subject": "통사2B",
+    "teacher": "권혜리"
+   },
+   {
+    "period": 3,
+    "status": "lesson",
+    "subject": "실험2",
+    "teacher": "박정은"
+   },
+   {
+    "period": 4,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 5,
+    "status": "lesson",
+    "subject": "미창",
+    "teacher": "서용석"
+   },
+   {
+    "period": 6,
+    "status": "lesson",
+    "subject": "공수2",
+    "teacher": "구백규"
+   },
+   {
+    "period": 7,
+    "status": "lesson",
+    "subject": "미창",
+    "teacher": "서용석"
+   }
+  ]
+ },
+ "2026-12-31": {
+  "fetchedAt": "2026-12-18T17:57:11.790Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 2,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 3,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 4,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 5,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 6,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 7,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   }
+  ]
+ },
+ "2027-01-01": {
+  "fetchedAt": "2026-12-18T17:57:11.790Z",
+  "lessons": [
+   {
+    "period": 1,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 2,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 3,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 4,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 5,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 6,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   },
+   {
+    "period": 7,
+    "status": "none",
+    "subject": null,
+    "teacher": null
+   }
+  ]
  }
 }
