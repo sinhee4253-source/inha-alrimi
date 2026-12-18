@@ -392,7 +392,7 @@
    "classNum": 7
   },
   "source": "컴시간 알리미 (학생용 공개 시간표)",
-  "sourceUpdatedAt": "2026-12-18 08:39:50",
+  "sourceUpdatedAt": "2026-12-18 15:50:42",
   "periods": [
    {
     "period": 1,
@@ -740,7 +740,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-18T06:41:14.625Z",
+  "fetchedAt": "2026-12-18T07:45:16.424Z",
   "stale": false,
   "fixture": false
  }
