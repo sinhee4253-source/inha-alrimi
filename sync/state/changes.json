@@ -350,5 +350,85 @@
   },
   "detectedAt": "2026-12-18T17:57:11.792Z",
   "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"source\",\"2026-12-28\",4,\"학교자율 · 학교자율\",\"통과2C · 박정은\"]",
+  "kind": "source",
+  "date": "2026-12-28",
+  "period": 4,
+  "before": {
+   "subject": "학교자율",
+   "teacher": "학교자율"
+  },
+  "after": {
+   "subject": "통과2C",
+   "teacher": "박정은"
+  },
+  "detectedAt": "2026-12-23T06:28:54.219Z",
+  "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"diff\",\"2026-12-28\",4,\"학교자율 · 학교자율\",\"통과2C · 박정은\"]",
+  "kind": "diff",
+  "date": "2026-12-28",
+  "period": 4,
+  "before": {
+   "subject": "학교자율",
+   "teacher": "학교자율"
+  },
+  "after": {
+   "subject": "통과2C",
+   "teacher": "박정은"
+  },
+  "detectedAt": "2026-12-23T06:28:54.219Z",
+  "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"source\",\"2026-12-28\",5,\"통사2A · 김승환\",\"진로 · 황지현\"]",
+  "kind": "source",
+  "date": "2026-12-28",
+  "period": 5,
+  "before": {
+   "subject": "통사2A",
+   "teacher": "김승환"
+  },
+  "after": {
+   "subject": "진로",
+   "teacher": "황지현"
+  },
+  "detectedAt": "2026-12-23T06:28:54.219Z",
+  "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"diff\",\"2026-12-28\",5,\"통과2C · 박정은\",\"진로 · 황지현\"]",
+  "kind": "diff",
+  "date": "2026-12-28",
+  "period": 5,
+  "before": {
+   "subject": "통과2C",
+   "teacher": "박정은"
+  },
+  "after": {
+   "subject": "진로",
+   "teacher": "황지현"
+  },
+  "detectedAt": "2026-12-23T06:28:54.219Z",
+  "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"diff\",\"2026-12-28\",6,\"진로 · 황지현\",\"(수업 없음)\"]",
+  "kind": "diff",
+  "date": "2026-12-28",
+  "period": 6,
+  "before": {
+   "subject": "진로",
+   "teacher": "황지현"
+  },
+  "after": {
+   "subject": null,
+   "teacher": null
+  },
+  "detectedAt": "2026-12-23T06:28:54.219Z",
+  "weekStart": "2026-12-28"
  }
 ]

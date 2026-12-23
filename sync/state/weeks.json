@@ -757,7 +757,7 @@
    "classNum": 7
   },
   "source": "컴시간 알리미 (학생용 공개 시간표)",
-  "sourceUpdatedAt": "2026-12-23 08:44:53",
+  "sourceUpdatedAt": "2026-12-23 15:22:58",
   "periods": [
    {
     "period": 1,
@@ -792,7 +792,7 @@
    {
     "date": "2026-12-28",
     "weekday": "월",
-    "lessonCount": 6,
+    "lessonCount": 5,
     "lessons": [
      {
       "period": 1,
@@ -830,8 +830,8 @@
      {
       "period": 4,
       "status": "lesson",
-      "subject": "학교자율",
-      "teacher": "학교자율",
+      "subject": "통과2C",
+      "teacher": "박정은",
       "changed": true,
       "original": {
        "subject": "학교자율",
@@ -841,8 +841,8 @@
      {
       "period": 5,
       "status": "lesson",
-      "subject": "통과2C",
-      "teacher": "박정은",
+      "subject": "진로",
+      "teacher": "황지현",
       "changed": true,
       "original": {
        "subject": "통사2A",
@@ -851,14 +851,11 @@
      },
      {
       "period": 6,
-      "status": "lesson",
-      "subject": "진로",
-      "teacher": "황지현",
-      "changed": true,
-      "original": {
-       "subject": "국어2A",
-       "teacher": "김지환"
-      }
+      "status": "none",
+      "subject": null,
+      "teacher": null,
+      "changed": false,
+      "original": null
      },
      {
       "period": 7,
@@ -1150,7 +1147,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-23T05:40:42.926Z",
+  "fetchedAt": "2026-12-23T06:28:54.217Z",
   "stale": false,
   "fixture": false
  }
