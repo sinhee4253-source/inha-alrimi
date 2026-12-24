@@ -430,5 +430,21 @@
   },
   "detectedAt": "2026-12-23T06:28:54.219Z",
   "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"diff\",\"2026-12-30\",2,\"통사2B · 권혜리\",\"통사2B · 정진래\"]",
+  "kind": "diff",
+  "date": "2026-12-30",
+  "period": 2,
+  "before": {
+   "subject": "통사2B",
+   "teacher": "권혜리"
+  },
+  "after": {
+   "subject": "통사2B",
+   "teacher": "정진래"
+  },
+  "detectedAt": "2026-12-24T07:40:51.012Z",
+  "weekStart": "2026-12-28"
  }
 ]

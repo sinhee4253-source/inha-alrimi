@@ -757,7 +757,7 @@
    "classNum": 7
   },
   "source": "컴시간 알리미 (학생용 공개 시간표)",
-  "sourceUpdatedAt": "2026-12-24 13:05:07",
+  "sourceUpdatedAt": "2026-12-24 15:59:27",
   "periods": [
    {
     "period": 1,
@@ -968,7 +968,7 @@
       "period": 2,
       "status": "lesson",
       "subject": "통사2B",
-      "teacher": "권혜리",
+      "teacher": "정진래",
       "changed": false,
       "original": null
      },
@@ -1147,7 +1147,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-24T06:25:47.919Z",
+  "fetchedAt": "2026-12-24T07:40:51.010Z",
   "stale": false,
   "fixture": false
  }
