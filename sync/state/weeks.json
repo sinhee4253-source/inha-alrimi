@@ -757,7 +757,7 @@
    "classNum": 7
   },
   "source": "컴시간 알리미 (학생용 공개 시간표)",
-  "sourceUpdatedAt": "2026-12-29 09:09:23",
+  "sourceUpdatedAt": "2026-12-29 14:58:46",
   "periods": [
    {
     "period": 1,
@@ -975,10 +975,13 @@
      {
       "period": 3,
       "status": "lesson",
-      "subject": "실험2",
-      "teacher": "박정은",
-      "changed": false,
-      "original": null
+      "subject": "공수2",
+      "teacher": "구백규",
+      "changed": true,
+      "original": {
+       "subject": "실험2",
+       "teacher": "박정은"
+      }
      },
      {
       "period": 4,
@@ -999,8 +1002,8 @@
      {
       "period": 6,
       "status": "lesson",
-      "subject": "공수2",
-      "teacher": "구백규",
+      "subject": "실험2",
+      "teacher": "박정은",
       "changed": true,
       "original": {
        "subject": "창체",
@@ -1147,7 +1150,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-29T05:24:25.879Z",
+  "fetchedAt": "2026-12-29T06:47:56.276Z",
   "stale": false,
   "fixture": false
  },
@@ -1164,7 +1167,7 @@
    "classNum": 7
   },
   "source": "컴시간 알리미 (학생용 공개 시간표)",
-  "sourceUpdatedAt": "2026-12-29 09:09:23",
+  "sourceUpdatedAt": "2026-12-29 14:58:46",
   "periods": [
    {
     "period": 1,
@@ -1512,7 +1515,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-29T05:24:27.749Z",
+  "fetchedAt": "2026-12-29T06:47:58.794Z",
   "stale": false,
   "fixture": false
  }

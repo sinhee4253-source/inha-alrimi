@@ -446,5 +446,69 @@
   },
   "detectedAt": "2026-12-24T07:40:51.012Z",
   "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"source\",\"2026-12-30\",3,\"실험2 · 박정은\",\"공수2 · 구백규\"]",
+  "kind": "source",
+  "date": "2026-12-30",
+  "period": 3,
+  "before": {
+   "subject": "실험2",
+   "teacher": "박정은"
+  },
+  "after": {
+   "subject": "공수2",
+   "teacher": "구백규"
+  },
+  "detectedAt": "2026-12-29T06:47:56.287Z",
+  "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"diff\",\"2026-12-30\",3,\"실험2 · 박정은\",\"공수2 · 구백규\"]",
+  "kind": "diff",
+  "date": "2026-12-30",
+  "period": 3,
+  "before": {
+   "subject": "실험2",
+   "teacher": "박정은"
+  },
+  "after": {
+   "subject": "공수2",
+   "teacher": "구백규"
+  },
+  "detectedAt": "2026-12-29T06:47:56.287Z",
+  "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"source\",\"2026-12-30\",6,\"창체 · 창체\",\"실험2 · 박정은\"]",
+  "kind": "source",
+  "date": "2026-12-30",
+  "period": 6,
+  "before": {
+   "subject": "창체",
+   "teacher": "창체"
+  },
+  "after": {
+   "subject": "실험2",
+   "teacher": "박정은"
+  },
+  "detectedAt": "2026-12-29T06:47:56.287Z",
+  "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"diff\",\"2026-12-30\",6,\"공수2 · 구백규\",\"실험2 · 박정은\"]",
+  "kind": "diff",
+  "date": "2026-12-30",
+  "period": 6,
+  "before": {
+   "subject": "공수2",
+   "teacher": "구백규"
+  },
+  "after": {
+   "subject": "실험2",
+   "teacher": "박정은"
+  },
+  "detectedAt": "2026-12-29T06:47:56.287Z",
+  "weekStart": "2026-12-28"
  }
 ]
