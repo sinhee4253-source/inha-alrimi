@@ -757,7 +757,7 @@
    "classNum": 7
   },
   "source": "컴시간 알리미 (학생용 공개 시간표)",
-  "sourceUpdatedAt": "2026-12-28 15:20:06",
+  "sourceUpdatedAt": "2026-12-29 08:56:03",
   "periods": [
    {
     "period": 1,
@@ -1147,7 +1147,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-28T23:25:55.216Z",
+  "fetchedAt": "2026-12-29T00:02:21.265Z",
   "stale": false,
   "fixture": false
  },
@@ -1164,7 +1164,7 @@
    "classNum": 7
   },
   "source": "컴시간 알리미 (학생용 공개 시간표)",
-  "sourceUpdatedAt": "2026-12-28 15:20:06",
+  "sourceUpdatedAt": "2026-12-29 08:56:03",
   "periods": [
    {
     "period": 1,
@@ -1512,7 +1512,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-28T23:25:57.018Z",
+  "fetchedAt": "2026-12-29T00:02:22.907Z",
   "stale": false,
   "fixture": false
  }
