@@ -226,6 +226,13 @@ nav.bn .desktop50{display:none}
  :root{--desktop-sidebar:184px}main{padding:18px} .appbar-inner39{padding:0 18px}
 }
 
+/* 데이터 상태 및 학급 빠른 선택 */
+.health51{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.health51 small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.health-tag51{font-size:12px;flex-shrink:0;border-radius:8px;padding:5px 8px;background:var(--yel);color:var(--yink);font-weight:650}
+.health-tag51.ok{background:var(--gsoft);color:var(--green)}
+.quick-fields51{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:8px}
+.quick-fields51 label{margin:0}.quick-fields51 .btn{margin:0;min-height:44px}.quick51 .mu{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -254,22 +261,38 @@ nav.bn .desktop50{display:none}
 /* 공개 학교 자료 및 기기 내 개인 기록 */
 window.__PWA=true;
 {
-  const subs={};let cache=null,last=0;
+  const subs={};let cache=null,last=0,pending=null;
+  // 요청 성공과 원본 수집 성공은 서로 다르다. SW 저장본에는 별도 헤더가 붙는다.
+  window.__public51={};
+  window.__fetchPublic51=async function(key,validate){
+    const prev=window.__public51[key]||{},at=new Date().toISOString();
+    const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),12000);
+    try{
+      const r=await fetch('data/'+key+'.json?t='+Date.now(),{cache:'no-store',signal:ctl.signal});
+      if(!r.ok)throw Error('HTTP '+r.status);
+      const data=await r.json();if(!validate(data))throw Error('자료 형식 오류');
+      const cached=r.headers.get('X-Inha-Cache')==='fallback';
+      window.__public51[key]={attemptedAt:at,receivedAt:cached?prev.receivedAt:at,mode:cached?'cache':'network',publishedAt:data.generatedAt||data.checkedAt};
+      return data;
+    }catch(e){
+      window.__public51[key]={...prev,attemptedAt:at,mode:'error'};
+      throw e;
+    }finally{clearTimeout(timeout)}
+  };
   async function load(force){
+    if(pending)return pending;
     if(cache&&!force&&Date.now()-last<60e3)return cache;
-    try{const r=await fetch('data/official.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const next=await r.json();if(!next.docs||typeof next.docs!=='object')throw Error('자료 형식 오류');cache=next;last=Date.now()}catch{}
-    return cache;
+    pending=(async()=>{try{cache=await window.__fetchPublic51('official',d=>d?.docs&&typeof d.docs==='object');last=Date.now()}catch{}return cache})();
+    try{return await pending}finally{pending=null}
   }
-  const fire=async(force)=>{const c=await load(force);for(const[p,fs]of Object.entries(subs)){const d=c&&c.docs?c.docs[p]:undefined;for(const f of fs)f({id:p.split('/').pop(),exists:d!==undefined,data:()=>d,metadata:{fromCache:!c,hasPendingWrites:false}})}};
-  const doc=p=>({path:p,get:async()=>{const c=await load();const d=c?.docs?.[p];return{exists:d!==undefined,data:()=>d,metadata:{fromCache:!c}}},set:async()=>{throw{code:'not_granted'}},update:async()=>{throw{code:'not_granted'}},delete:async()=>{throw{code:'not_granted'}},
-    onSnapshot:(cb)=>{(subs[p]||=[]).push(cb);fire(false);return()=>{}},collection:c=>({doc:i=>doc(p+'/'+c+'/'+i),onSnapshot:()=>()=>{}})});
+  const snapshot=(c,p)=>{const d=c?.docs?.[p];return{id:p.split('/').pop(),exists:d!==undefined,data:()=>d,metadata:{fromCache:window.__public51.official?.mode!=='network',hasPendingWrites:false}}};
+  const fire=async(force)=>{const c=await load(force);for(const[p,fs]of Object.entries(subs))for(const f of [...fs])f(snapshot(c,p));return window.__public51.official?.mode==='network'};
+  const doc=p=>({path:p,get:async()=>snapshot(await load(false),p),set:async()=>{throw{code:'not_granted'}},update:async()=>{throw{code:'not_granted'}},delete:async()=>{throw{code:'not_granted'}},
+    onSnapshot:(cb)=>{(subs[p]||=[]).push(cb);load(false).then(c=>{if(subs[p]?.includes(cb))cb(snapshot(c,p))});return()=>{subs[p]=subs[p].filter(f=>f!==cb)}},collection:c=>({doc:i=>doc(p+'/'+c+'/'+i),onSnapshot:()=>()=>{}})});
   const db={doc,collection:p=>({doc:i=>doc(p+'/'+i),onSnapshot:()=>()=>{}})};
   window.schoolData={use:async n=>n==='db'?db:null};
-  // 정직한 '마지막 확인': GitHub Actions의 최근 성공 실행 시각(공개 API, 비밀값 없음)
-  async function lastRun(){try{const r=await fetch('https://api.github.com/repos/sinhee4253-source/inha-alrimi/actions/workflows/refresh.yml/runs?status=success&per_page=1',{cache:'no-store'});if(!r.ok)return;const j=await r.json();const t=j.workflow_runs?.[0]?.updated_at;if(t)window.__lastCheck=t}catch{}}
-  window.__refresh=async()=>{last=0;await fire(true);if(!last)throw Error('자료 수신 실패');await lastRun()};
-  lastRun().then(()=>fire(false));
-  setInterval(()=>{if(document.visibilityState==='visible')lastRun().then(()=>fire(true))},5*60e3);
+  window.__refresh=()=>fire(true);
+  setInterval(()=>{if(document.visibilityState==='visible')fire(true)},5*60e3);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fire(true)});
 }
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -298,8 +321,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const $=id=>document.getElementById(id);
 
 /* ===== 버전·새 소식 ===== */
-const APP_VERSION='5.0';
+const APP_VERSION='5.1';
 const NEWS=[
+ ['5.1','2026-12-29',['시간표·급식·학사일정·공지의 수집 성공 시각과 저장본 상태 구분','한 번에 공개 자료 전체 새로고침 및 오프라인 자료 보존','학교 메뉴에서 학년·반 즉시 변경, 다음 주 시간표 비교 개선','기존 개인 기록·위클래스 알리미 보존']],
 ['5.0','2026-12-15',['PC와 모바일 통합 화면','넓은 화면의 왼쪽 메뉴 및 두 열 홈 대시보드','기존 개인 기록과 학교 정보 유지']],
 ['3.9','2026-12-15',['모바일 앱형 상단 바와 하단 탐색','더보기 메뉴를 아이콘 목록으로 개선','홈·공유·설정 화면 간격 및 버튼 통일','설치 앱 바로가기와 화면 안전영역 개선']],
 ['3.8','2026-12-15',['플래너 항목별 바로 공유','공유 내용 미리보기 및 앱 자체 안내창','공유할 항목이 없을 때 등록 안내']],
@@ -322,11 +346,14 @@ function newsHtml(all){const seen=lsGet('seenVersion');const si=NEWS.findIndex(n
   ${list.map(([v,d,items])=>`<div class="nv"><b>v${v}</b><span>${esc(md(d))}</span><ul>${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
   <button class="btn pri" data-newsclose="1" style="width:100%;margin-top:14px">확인</button></div></div>`}
 async function doRefresh(){
-  if(S.refreshing)return;S.refreshing=true;render();
-  try{if(window.__refresh){await window.__refresh();setSync(`저장된 공개 자료를 다시 읽었어요 · 마지막 실제 수집 성공 ${kts(lastChk()||'')}. 자동 확인은 실행 지연이 생길 수 있어요.`)}
-    else{await new Promise(r=>setTimeout(r,400));setSync('이 화면은 저장된 최신 자료를 실시간으로 보여 줘요. 학교 시간표 확인은 평일 하루 5번이고, 설치 앱(github.io)은 10분마다 확인해요.')}}
-  catch{setSync('새로고침 실패: 인터넷 연결을 확인해 주세요. 마지막 자료를 그대로 보여 줘요.',true)}
-  S.refreshing=false;render()}
+  if(S.refreshing)return;S.refreshing=true;renderBackground3();
+  try{
+    await Promise.allSettled([window.__refresh?.(),loadClasses(),loadNotices()]);
+    const statuses=['official','classes','notices'].map(k=>window.__public51[k]?.mode);
+    const ok=statuses.filter(x=>x==='network').length;
+    setSync(ok===3?'공개 자료 3종 수신 완료 · 원본 수집 시각은 더보기 → 학교 자료 상태에서 확인':`공개 자료 ${ok}/3종 수신 · 나머지는 저장본 또는 미수신`,ok!==3);
+  }finally{S.refreshing=false;renderBackground3()}
+}
 function showNews(all){const el=document.createElement('div');el.id='news';el.innerHTML=newsHtml(all);document.body.appendChild(el)}
 
 /* ===== 상태 ===== */
@@ -381,7 +408,7 @@ function ttStatus(w){
   if(tt===undefined)return'<p class="st">시간표 불러오는 중…</p>';
   const health=tt?.weekHealth?.[w.ws],lc=w.raw?.fetchedAt;
   const chk=validTs(lc)?'마지막 수집 '+esc(kts(lc))+' ('+ago(lc)+')':'';
-  const stale=health?health.status!=='ok':tt?.status==='stale';
+  const stale=(health?health.status!=='ok':tt?.status==='stale')||['error','cache'].includes(window.__public51[selectedSource51()]?.mode);
   const reason=health?.reason||tt?.reason;
   if(w.ok)return '<p class="st">출처: 컴시간 · '+(chk||'수집 시각 미확인')+(w.raw.sourceUpdatedAt?' · 원본 수정 '+esc(w.raw.sourceUpdatedAt):'')+(stale?' · <span class="warn">최근 조회 실패, 저장본</span>':'')+'</p>';
   return '<div class="err"><b>미수신</b>: 이 주의 공개 시간표를 아직 받지 못했어요. 임의로 수업을 채우지 않아요.'+(reason?'<br><small>'+esc(reason)+'</small>':'')+'</div>';
@@ -389,10 +416,10 @@ function ttStatus(w){
 function gridCard(ws,opt={}){
   const w=weekData(ws),t=today(),list=weekList(),i=list.indexOf(ws);
   const q=[['지난주',addDays(weekStartOf(1),-7)],['이번 주',weekStartOf(1)],['다음 주',weekStartOf(2)]].filter(([,k])=>list.includes(k));
-  return`<div class="card cg"><div class="cg-top"><button class="btn sm" data-wk="-1" ${i<=0?'disabled':''} aria-label="이전 주">◀</button>
+  return`<div class="card cg"><div class="cg-top"><button class="btn sm" data-wk="-1" ${opt.compare||i<=0?'disabled':''} aria-label="이전 주">◀</button>
     <div class="cg-t"><b>${pref.grade}학년 ${pref.room}반 시간표</b><span>${esc(weekLabel(ws))} · ${md(w.dates[0])} ~ ${md(w.dates[4])}</span></div>
-    <button class="btn sm" data-wk="1" ${i>=list.length-1?'disabled':''} aria-label="다음 주">▶</button></div>
-    ${q.length>1?`<div class="seg cg-q">${q.map(([n,k])=>`<button data-ws="${k}" class="${k===ws?'on':''}">${n}</button>`).join('')}</div>`:''}
+    <button class="btn sm" data-wk="1" ${opt.compare||i>=list.length-1?'disabled':''} aria-label="다음 주">▶</button></div>
+    ${!opt.compare&&q.length>1?`<div class="seg cg-q">${q.map(([n,k])=>`<button data-ws="${k}" class="${k===ws?'on':''}">${n}</button>`).join('')}</div>`:''}
     <div class="gw"><table class="wk"><thead><tr><th>교시</th>${w.days.map(d=>`<th class="${d.date===t?'td':''}${opt.pick?' pk':''}" ${opt.pick?`data-day="${d.date}"`:''}>${d.wd}<small>(${+d.date.slice(8)})</small></th>`).join('')}</tr></thead>
     <tbody>${w.periods.map((p,pi)=>`<tr><td class="p">${p.period}${p.start?`<small>${esc(p.start)}</small>`:''}</td>${w.days.map(d=>cell(d.lessons[pi],d.date===t,opt.pick&&d.date===S.sel)).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="lg"><span><i></i>변경 수업 (← 변경 전)</span><span>– 수업 없음</span><span>미조회: 받은 자료 없음</span></div>${ttStatus(w)}</div>`;
@@ -654,32 +681,69 @@ function rMemo(){safe('t-memo',()=>{
 const pref=Object.assign({grade:1,room:7,theme:'auto',dual:true,homeExam:true,homePrep:true,homeNotice:true,notify:false,notifyChanges:false,duration:50},lsGet('v2.pref')||{});
 if(pref.notify&&!lsGet('v2.pref')?.hasOwnProperty('notifyChanges'))pref.notifyChanges=true;
 let extras=Object.assign({exams:[],supplies:[]},lsGet('v2.extras')||{});
-let allClasses=null, classError='', loadingClasses=false;
+let allClasses=null, classError='', loadingClasses=false, classPending51=null;
 const savePref=()=>{lsSet('v2.pref',pref);document.documentElement.dataset.theme=pref.theme==='auto'?'':pref.theme};
 savePref();
 const defaultClass=()=>+pref.grade===1&&+pref.room===7;
 const selectedTT=()=>defaultClass()?S.official.tt:allClasses?.classes?.[pref.grade+'-'+pref.room]||null;
 const selectedChanges=()=>defaultClass()?(S.official.chg||{}):(selectedTT()||{});
+ const selectedSource51=()=>defaultClass()?'official':'classes';
+ function healthLabel51(key,ts,exists,stale){
+   const mode=window.__public51[key]?.mode;
+   if(!exists)return mode?'미수신':'확인 중';
+   if(mode==='cache'||mode==='error')return '저장본';
+   if(stale)return '일부 또는 최신 수집 실패';
+   if(!validTs(ts))return '수집 시각 미확인';
+   if(Date.now()-new Date(ts).getTime()>90*60e3)return '수집 지연';
+   return '수집 성공';
+ }
+ function dataHealth51(){
+   const w=weekData(weekStartOf(1)),tt=selectedTT(),meal=S.official.meals,sch=monthSched(today().slice(0,7));
+   const rows=[
+     ['이번 주 시간표',selectedSource51(),w.raw?.fetchedAt,w.ok,(tt?.weekHealth?.[w.ws]?.status||tt?.status)!=='ok'],
+     ['급식','official',meal?.fetchedAt,!!meal,meal?.stale||meal?.complete===false],
+     ['이번 달 학사일정','official',sch?.fetchedAt,!!sch,sch?.stale||sch?.complete===false],
+     ...['notice','letter'].map((k,i)=>{const b=noticeData?.boards?.[k];return [i?'가정통신문':'공지사항','notices',b?.fetchedAt,!!b,b?.status!=='ok']})
+   ];
+   return card('학교 자료 상태','<p class="mu">v'+esc(APP_VERSION)+' · 원본 수집 성공 시각 (한국 시간)</p>'+rows.map(([name,key,ts,exists,stale])=>{
+     const label=healthLabel51(key,ts,exists,stale);
+     return '<div class="health51"><div><b>'+esc(name)+'</b><small>'+esc(validTs(ts)?kts(ts)+' · '+ago(ts):'수집 시각 없음')+'</small></div><span class="health-tag51 '+(label==='수집 성공'?'ok':'')+'">'+esc(label)+'</span></div>'
+   }).join('')+'<div class="v3links">'+action('refresh','전체 자료 새로고침')+'</div><p class="mu">자동 수집은 서버에서 실행되며 늦어질 수 있어요. 새로고침은 이미 공개된 자료를 다시 받아요.</p>')
+ }
+ function schoolQuick51(){
+   const rooms=[...new Set([+pref.room,...(allClasses?.published?.length?allClasses.published.filter(k=>k.startsWith(pref.grade+'-')).map(k=>+k.split('-')[1]):Array.from({length:12},(_,i)=>i+1))])].sort((a,b)=>a-b);
+   return '<div class="card quick51"><div class="quick-fields51"><label class="l">학년<select data-v2-pref="grade" aria-label="학교 학년">'+opts([1,2,3],pref.grade)+'</select></label><label class="l">반<select data-v2-pref="room" aria-label="학교 반">'+opts(rooms,pref.room)+'</select></label>'+action('refresh','새로고침')+'</div><p class="mu">'+esc(classError|| (allClasses?(allClasses.published?.length||Object.keys(allClasses.classes||{}).length)+'개 학급 공개 자료':'학급 공개 자료 확인 중'))+'</p></div>'
+ }
 const card=(title,body)=>'<div class="card"><h2>'+esc(title)+'</h2>'+body+'</div>';
 const opts=(xs,v)=>xs.map(x=>'<option value="'+esc(x)+'" '+(String(x)===String(v)?'selected':'')+'>'+esc(({auto:'시스템 설정',light:'밝게',dark:'어둡게'})[x]||x)+'</option>').join('');
 const check=(key,label)=>'<label class="l setting-toggle"><input type="checkbox" data-v2-pref="'+key+'" '+(pref[key]?'checked':'')+'> '+esc(label)+'</label>';
-const action=(id,label)=>'<button class="btn" data-v2="'+id+'">'+esc(label)+'</button>';
+const action=(id,label)=>'<button class="btn" data-v2="'+id+'"'+(id==='refresh'&&S.refreshing?' disabled':'')+'>'+esc(id==='refresh'&&S.refreshing?'확인 중…':label)+'</button>';
 const dayDiff=d=>Math.round((Date.parse(d)-Date.parse(today()))/864e5);
 const dday=d=>{const n=dayDiff(d);return n===0?'D-day':n>0?'D-'+n:'D+'+(-n)};
 function examV2(){const a=extras.exams.slice().sort((x,y)=>x.date.localeCompare(y.date));return card('시험 D-day · 시험범위','<form class="fm" data-v2-form="exams"><input name="subject" required maxlength="30" placeholder="과목"><input type="date" name="date" required><textarea name="scope" maxlength="1000" placeholder="시험범위 / 교재 / 단원"></textarea><button class="btn pri">시험 추가</button></form>'+ (a.length?a.map(x=>'<div class="it"><div class="tx"><b>'+esc(x.subject)+' · '+esc(dday(x.date))+'</b><p>'+esc(x.date)+' · '+esc(x.scope)+'</p></div>'+'<div class="acts">'+shareButton38('exams',x.id)+action('del:exams:'+x.id,'삭제')+'</div>'+'</div>').join(''):'<p class="mu">시험 날짜와 범위를 직접 등록하세요.</p>'))}
 function supplyV2(){return card('준비물 체크리스트','<form class="fm" data-v2-form="supplies"><input name="title" required maxlength="80" placeholder="준비물"><label class="l">과목 (선택)<input name="subject" maxlength="30" placeholder="시간표 과목명"></label><label class="l">날짜 (선택)<input type="date" name="date"></label><button class="btn pri">추가</button></form>'+extras.supplies.map(x=>'<div class="it"><label class="tx"><input type="checkbox" data-v2-supply="'+esc(x.id)+'" '+(x.done?'checked':'')+'> '+esc(x.title)+' · '+esc([x.subject,x.date].filter(Boolean).join(' · ')||'날짜 없음')+'</label>'+'<div class="acts">'+shareButton38('supplies',x.id)+action('del:supplies:'+x.id,'삭제')+'</div>'+'</div>').join(''))}
 function currentV2(){const w=weekData(weekStartOf(1)),d=w.days.find(x=>x.date===today());if(!w.ok||!d)return card('현재 수업','<p class="mu">오늘 수업 자료 없음</p>');const n=nowMin(),duration=Math.max(1,Math.min(120,+pref.duration||50));const p=w.periods.find((p,i)=>{if(!p.start||d.lessons[i]?.status!=='lesson')return false;const [h,m]=p.start.split(':').map(Number);return n>=h*60+m&&n<h*60+m+duration});if(!p)return card('현재 수업','<p class="mu">수업 시간 외 / 쉬는 시간</p>');const [h,m]=p.start.split(':').map(Number),l=d.lessons.find(x=>x.period===p.period);return card('현재 '+p.period+'교시','<b>'+esc(l?.subject)+'</b><p class="mu">약 '+Math.max(0,h*60+m+duration-n)+'분 남음 · 설정한 수업 길이 기준</p>')}
-let noticeData=null,noticeError='',noticeBusy=false;
+let noticeData=null,noticeError='',noticeBusy=false,noticePending51=null;
 const schoolBoards={notice:'https://inha.icehs.kr/boardCnts/list.do?boardID=221208&m=03&s=inhahs',letter:'https://inha.icehs.kr/boardCnts/list.do?boardID=221209&m=0302&page=1&searchType=S&type=main'};
 function safeNoticeLink(url,fallback){try{const u=new URL(url);if(u.origin==='https://inha.icehs.kr'&&/^\/boardCnts\/(list|view|viewBoard)\.do$/.test(u.pathname))return u.href}catch{}return fallback}
-async function loadNotices(){if(noticeBusy)return;noticeBusy=true;try{const r=await fetch('data/notices.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('공지 자료 미수신');const d=await r.json();if(!d.boards||typeof d.boards!=='object')throw Error('자료 형식 오류');noticeData=d;noticeError=''}catch(e){noticeError=e.message}finally{noticeBusy=false;renderBackground3()}}
+async function loadNotices(){
+  if(noticePending51)return noticePending51;
+  noticeBusy=true;
+  noticePending51=(async()=>{try{noticeData=await window.__fetchPublic51('notices',d=>d?.boards&&typeof d.boards==='object');noticeError=window.__public51.notices.mode==='cache'?'오프라인 · 저장된 공지 표시':''}catch(e){noticeError='공지 재수신 실패'+(noticeData?' · 저장본 표시':' · 미수신')}finally{noticeBusy=false;renderBackground3()}})();
+  try{return await noticePending51}finally{noticePending51=null}
+}
 function noticeV2(){return card('학교 공지 · 가정통신문',(noticeError?'<p class="mu">'+esc(noticeError)+'</p>':'')+Object.entries(schoolBoards).map(([k,url])=>{const d=noticeData?.boards?.[k],label=k==='notice'?'공지사항':'가정통신문';return '<div class="row"><h3>'+label+'</h3><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">전체 보기</a></div><p class="v3status">'+esc(d?.status==='ok'?'수집 '+kts(d.fetchedAt):d?.status==='stale'?'수집 실패 · 저장본 '+kts(d.fetchedAt):'아직 자료 미수신')+'</p>'+((d?.items||[]).slice(0,S.tab==='home'?3:8).map(x=>'<div class="it"><div class="tx"><a href="'+esc(safeNoticeLink(x.url,url))+'" target="_blank" rel="noopener noreferrer"><b>'+esc(x.title)+'</b></a><p>'+esc(x.date)+(x.pinned?' · 중요':'')+'</p></div></div>').join('')||'<p class="mu">공식 게시판에서 확인할 수 있어요.</p>')}).join(''))}
 setInterval(()=>{if(document.visibilityState==='visible')loadNotices()},15*60e3);
 function statsV2(){const sums=new Map();for(const x of S.items.study){if(x.date>=addDays(today(),-29)&&x.date<=today())sums.set(x.subject||'미분류',(sums.get(x.subject||'미분류')||0)+(+x.minutes||0))}const total=[...sums.values()].reduce((a,b)=>a+b,0);return card('최근 30일 과목별 공부 통계','<p>합계 '+total+'분</p>'+[...sums].sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="hr"><span>'+esc(k)+'</span><div class="bar"><i style="width:'+(total?v/total*100:0)+'%"></i></div><span>'+v+'분</span></div>').join(''))}
 function perfV2(){const groups=new Map();for(const x of S.items.tasks.filter(x=>x.type==='perf')){const k=x.subject||'미분류';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}return card('과목별 수행평가',[...groups].map(([k,a])=>'<h3>'+esc(k)+' ('+a.filter(x=>x.done).length+'/'+a.length+')</h3>'+a.sort(byDue).map(taskRow).join('')).join('')||'<p class="mu">할 일에서 수행평가를 등록하세요.</p>')}
 function rSettings(){safe('t-settings',()=>card('설정','<label class="l">학년<select data-v2-pref="grade">'+opts([1,2,3],pref.grade)+'</select></label><label class="l">반<select data-v2-pref="room">'+opts([...new Set([+pref.room,...(allClasses?.published?.length?allClasses.published.filter(k=>k.startsWith(pref.grade+'-')).map(k=>+k.split('-')[1]):Array.from({length:12},(_,i)=>i+1))])].sort((a,b)=>a-b),pref.room)+'</select></label><p class="mu">'+esc(loadingClasses?'전 학년 자료 불러오는 중':classError||'수집된 학급의 시간표를 표시합니다.')+'</p><label class="l">화면 모드<select data-v2-pref="theme">'+opts(['auto','light','dark'],pref.theme)+'</select></label><label class="l">교시 길이 (분)<input type="number" min="1" max="120" data-v2-pref="duration" value="'+esc(pref.duration)+'"></label>'+check('dual','시간표 두 주 함께 보기')+check('homeExam','홈 시험 관리')+check('homePrep','홈 준비물')+check('homeNotice','홈 학교 공지')+check('notify','앱 실행 중 과제 마감 알림')+check('notifyChanges','앱 실행 중 시간표 변동 알림'))+card('개인 자료 백업','<p class="mu">백업 파일은 개인 기기에 보관하세요. 복원은 현재 기록을 교체합니다.</p>'+action('export','JSON 백업')+'<label class="l">복원 파일<input type="file" id="v2-import" accept=".json,application/json"></label>')+card('앱 업데이트','<p>현재 버전 '+esc(APP_VERSION)+'</p>'+action('update','업데이트 확인')+'<button class="btn" data-install="1">앱 설치</button><button class="btn" data-news="1">변경 내역</button>'+action('refresh','자료 다시 받기')+'<p class="mu">표시된 갱신 시간은 자료 수집 성공 기준입니다.</p>'))}
-function enhanceV2(){const el=$('t-'+S.tab);if(!el)return;if(S.tab==='home'){const hero=el.querySelector('.hero');if(hero)hero.insertAdjacentHTML('afterend',currentV2());el.insertAdjacentHTML('beforeend',(pref.homeExam?examV2():'')+(pref.homePrep?supplyV2():'')+(pref.homeNotice?noticeV2():''));}if(S.tab==='tt'&&pref.dual)el.insertAdjacentHTML('beforeend',gridCard(S.ws===weekStartOf(2)?weekStartOf(1):weekStartOf(2)));if(S.tab==='todo')el.insertAdjacentHTML('beforeend',perfV2()+examV2()+supplyV2());if(S.tab==='timer')el.insertAdjacentHTML('beforeend',statsV2());}
-async function loadClasses(){if(loadingClasses)return;loadingClasses=true;try{const r=await fetch('data/classes.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('학급별 자료 아직 없음');const j=await r.json();if(!j.classes||typeof j.classes!=='object')throw Error('학급 자료 형식 오류');allClasses=j;classError=j.status==='stale'?'최근 학급 수집 실패 · 저장본 표시':j.status==='partial'?'일부 학급 또는 주차 미수신':''}catch(e){classError=e.message}finally{loadingClasses=false;renderBackground3();notifyV2()}}
+function enhanceV2(){const el=$('t-'+S.tab);if(!el)return;if(S.tab==='home'){const hero=el.querySelector('.hero');if(hero)hero.insertAdjacentHTML('afterend',currentV2());el.insertAdjacentHTML('beforeend',(pref.homeExam?examV2():'')+(pref.homePrep?supplyV2():'')+(pref.homeNotice?noticeV2():''));}if(S.tab==='tt'&&pref.dual)el.insertAdjacentHTML('beforeend',gridCard(S.ws===weekStartOf(2)?weekStartOf(1):weekStartOf(2),{compare:true}));if(S.tab==='todo')el.insertAdjacentHTML('beforeend',perfV2()+examV2()+supplyV2());if(S.tab==='timer')el.insertAdjacentHTML('beforeend',statsV2());}
+async function loadClasses(){
+ if(classPending51)return classPending51;
+ loadingClasses=true;
+ classPending51=(async()=>{try{allClasses=await window.__fetchPublic51('classes',d=>d?.classes&&typeof d.classes==='object');classError=window.__public51.classes.mode==='cache'?'오프라인 · 저장된 학급 자료':allClasses.status==='stale'?'최근 학급 수집 실패 · 저장본 표시':allClasses.status==='partial'?'일부 학급 또는 주차 미수신':''}catch(e){classError='학급 자료 재수신 실패'+(allClasses?' · 저장본 표시':' · 미수신')}finally{loadingClasses=false;renderBackground3();notifyV2()}})();
+ try{return await classPending51}finally{classPending51=null}
+}
 const classKey31=()=>pref.grade+'-'+pref.room;
 const changeLabel31=x=>[x?.subject,x?.teacher].filter(Boolean).join(' · ')||'수업 없음';
 function changes31(){
@@ -726,11 +790,12 @@ document.addEventListener('click',async e=>{
  const keys=b.dataset.chgRead==='all'?changes31().map(x=>x.noticeKey):[b.dataset.chgRead].filter(Boolean);
  markChanges31(keys);render();
 });
-document.addEventListener('change',async e=>{const el=e.target,k=el.dataset.v2Pref;if(el.dataset.perfStage34){const item=S.items.tasks.find(x=>x.id===el.dataset.perfStage34&&x.type==='perf');const n=Number(el.value);if(item&&Number.isInteger(n)&&n>=0&&n<stages34.length)await save('tasks',{...item,stage34:n});return}if(k&&Object.hasOwn(pref,k)){pref[k]=el.type==='checkbox'?el.checked:el.type==='number'||['grade','room'].includes(k)?+el.value:el.value;if((k==='notify'||k==='notifyChanges')&&pref[k]){if(!('Notification'in window)||await Notification.requestPermission()!=='granted'){pref[k]=false;alert('이 기기에서 알림 권한을 사용할 수 없어요.')}}savePref();if(['grade','room'].includes(k)){if(k==='grade'){const rooms=(allClasses?.published||[]).filter(x=>x.startsWith(pref.grade+'-')).map(x=>+x.split('-')[1]);if(rooms.length&&!rooms.includes(+pref.room)){pref.room=rooms[0];savePref()}}S.sel=null;loadClasses()}render();notifyV2()}if(el.dataset.v2Supply){const x=extras.supplies.find(x=>x.id===el.dataset.v2Supply);if(x){x.done=el.checked;lsSet('v2.extras',extras);render()}}if(el.id==='v2-import'&&el.files?.[0]){try{if(el.files[0].size>5e6)throw Error('파일이 너무 큽니다');const b=JSON.parse(await el.files[0].text());if(![2,3].includes(b.schema)||!b.items||!KINDS.every(k=>Array.isArray(b.items[k])&&b.items[k].every(x=>x&&typeof x.id==='string'&&x.id.length<200)))throw Error('지원하지 않는 백업 형식');if(S.mode!=='local')throw Error('기기 저장 모드에서만 복원 가능');if(!confirm('현재 개인 기록을 백업 내용으로 교체할까요?'))return;for(const k of KINDS){S.items[k]=b.items[k];lsSet(k,S.items[k])}if(b.extras&&['exams','supplies'].every(k=>Array.isArray(b.extras[k])&&b.extras[k].every(x=>x&&typeof x.id==='string'&&typeof x.date==='string'))){extras=b.extras;lsSet('v2.extras',extras)}if(b.schema===3&&b.pref&&typeof b.pref==='object'){for(const key of ['dual','homeExam','homePrep','homeNotice'])if(typeof b.pref[key]==='boolean')pref[key]=b.pref[key];if([1,2,3].includes(b.pref.grade))pref.grade=b.pref.grade;if(Number.isInteger(b.pref.room)&&b.pref.room>=1&&b.pref.room<=30)pref.room=b.pref.room;if(['auto','light','dark'].includes(b.pref.theme))pref.theme=b.pref.theme;if(Number.isInteger(b.pref.duration)&&b.pref.duration>=1&&b.pref.duration<=120)pref.duration=b.pref.duration;if(b.pref.homeModules37&&typeof b.pref.homeModules37==='object')pref.homeModules37=cleanModules37(b.pref.homeModules37);else delete pref.homeModules37;savePref();S.sel=null;loadClasses()}if(Array.isArray(b.links35)){lsSet('links35',b.links35.slice(0,20).filter(x=>x&&shareText35(x.name,40)&&safeAppUrl35(x.url)).map(x=>({id:uid(),name:shareText35(x.name,40),url:safeAppUrl35(x.url)})))}render();alert('복원 완료')}catch(err){alert('복원 실패: '+err.message)}}});
+document.addEventListener('change',async e=>{const el=e.target,k=el.dataset.v2Pref;if(el.dataset.perfStage34){const item=S.items.tasks.find(x=>x.id===el.dataset.perfStage34&&x.type==='perf');const n=Number(el.value);if(item&&Number.isInteger(n)&&n>=0&&n<stages34.length)await save('tasks',{...item,stage34:n});return}if(k&&Object.hasOwn(pref,k)){pref[k]=el.type==='checkbox'?el.checked:el.type==='number'||['grade','room'].includes(k)?+el.value:el.value;if((k==='notify'||k==='notifyChanges')&&pref[k]){if(!('Notification'in window)||await Notification.requestPermission()!=='granted'){pref[k]=false;alert('이 기기에서 알림 권한을 사용할 수 없어요.')}}savePref();if(['grade','room'].includes(k)){if(k==='grade'){const rooms=(allClasses?.published||[]).filter(x=>x.startsWith(pref.grade+'-')).map(x=>+x.split('-')[1]);if(rooms.length&&!rooms.includes(+pref.room)){pref.room=rooms[0];savePref()}}S.sel=null;if(!allClasses)loadClasses()}render();notifyV2()}if(el.dataset.v2Supply){const x=extras.supplies.find(x=>x.id===el.dataset.v2Supply);if(x){x.done=el.checked;lsSet('v2.extras',extras);render()}}if(el.id==='v2-import'&&el.files?.[0]){try{if(el.files[0].size>5e6)throw Error('파일이 너무 큽니다');const b=JSON.parse(await el.files[0].text());if(![2,3].includes(b.schema)||!b.items||!KINDS.every(k=>Array.isArray(b.items[k])&&b.items[k].every(x=>x&&typeof x.id==='string'&&x.id.length<200)))throw Error('지원하지 않는 백업 형식');if(S.mode!=='local')throw Error('기기 저장 모드에서만 복원 가능');if(!confirm('현재 개인 기록을 백업 내용으로 교체할까요?'))return;for(const k of KINDS){S.items[k]=b.items[k];lsSet(k,S.items[k])}if(b.extras&&['exams','supplies'].every(k=>Array.isArray(b.extras[k])&&b.extras[k].every(x=>x&&typeof x.id==='string'&&typeof x.date==='string'))){extras=b.extras;lsSet('v2.extras',extras)}if(b.schema===3&&b.pref&&typeof b.pref==='object'){for(const key of ['dual','homeExam','homePrep','homeNotice'])if(typeof b.pref[key]==='boolean')pref[key]=b.pref[key];if([1,2,3].includes(b.pref.grade))pref.grade=b.pref.grade;if(Number.isInteger(b.pref.room)&&b.pref.room>=1&&b.pref.room<=30)pref.room=b.pref.room;if(['auto','light','dark'].includes(b.pref.theme))pref.theme=b.pref.theme;if(Number.isInteger(b.pref.duration)&&b.pref.duration>=1&&b.pref.duration<=120)pref.duration=b.pref.duration;if(b.pref.homeModules37&&typeof b.pref.homeModules37==='object')pref.homeModules37=cleanModules37(b.pref.homeModules37);else delete pref.homeModules37;savePref();S.sel=null;loadClasses()}if(Array.isArray(b.links35)){lsSet('links35',b.links35.slice(0,20).filter(x=>x&&shareText35(x.name,40)&&safeAppUrl35(x.url)).map(x=>({id:uid(),name:shareText35(x.name,40),url:safeAppUrl35(x.url)})))}render();alert('복원 완료')}catch(err){alert('복원 실패: '+err.message)}}});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-v2-form]');if(!f)return;e.preventDefault();const k=f.dataset.v2Form,v=Object.fromEntries(new FormData(f));if(!['exams','supplies'].includes(k))return;if(k==='exams'&&(!isYmd(v.date)||!v.subject.trim()))return;if(k==='supplies'&&!v.title.trim())return;extras[k].push({...v,id:uid(),done:false});lsSet('v2.extras',extras);render()});
-document.addEventListener('click',async e=>{const x=e.target.closest('[data-v2]')?.dataset.v2;if(!x)return;if(x.startsWith('del:')){const [,k,id]=x.split(':');if(!['exams','supplies'].includes(k)||!confirm('삭제할까요?'))return;extras[k]=extras[k].filter(v=>v.id!==id);lsSet('v2.extras',extras);render()}else if(x==='export'){const b=new Blob([JSON.stringify({schema:3,exportedAt:new Date().toISOString(),items:S.items,extras,links35:appLinks35(),pref:{...pref,notify:false,notifyChanges:false}},null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='inha-alrimi-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}else if(x==='update'){try{const reg=await navigator.serviceWorker?.getRegistration();if(!reg)throw Error('서비스 워커 없음');await reg.update();alert('업데이트 확인 완료. 새 버전이 있으면 앱을 다시 열어 주세요.')}catch(err){alert('확인 실패: '+err.message)}}else if(x==='refresh'){await doRefresh();loadClasses();loadNotices()}});
+document.addEventListener('click',async e=>{const x=e.target.closest('[data-v2]')?.dataset.v2;if(!x)return;if(x.startsWith('del:')){const [,k,id]=x.split(':');if(!['exams','supplies'].includes(k)||!confirm('삭제할까요?'))return;extras[k]=extras[k].filter(v=>v.id!==id);lsSet('v2.extras',extras);render()}else if(x==='export'){const b=new Blob([JSON.stringify({schema:3,exportedAt:new Date().toISOString(),items:S.items,extras,links35:appLinks35(),pref:{...pref,notify:false,notifyChanges:false}},null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='inha-alrimi-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}else if(x==='update'){try{const reg=await navigator.serviceWorker?.getRegistration();if(!reg)throw Error('서비스 워커 없음');await reg.update();alert('업데이트 확인 완료. 새 버전이 있으면 앱을 다시 열어 주세요.')}catch(err){alert('확인 실패: '+err.message)}}else if(x==='refresh'){await doRefresh()}});
 setInterval(()=>{if(document.visibilityState==='visible'){notifyV2();if(S.tab==='home')renderBackground3()}},60000);
 setInterval(()=>{if(document.visibilityState==='visible')loadClasses()},5*60e3);
+ window.addEventListener('online',()=>{window.__refresh?.();loadClasses();loadNotices()});
 
 
 const v3Head=(title,sub='')=>'<div class="v3head"><h1 class="sr39">'+esc(title)+'</h1>'+(sub?'<p class="eb">'+esc(sub)+'</p>':'')+'</div>';
@@ -789,7 +854,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 function home3(){safe('t-home',()=>{const {w,d,rows,n,duration,cur,next,end,first,last}=lessonState3(),tasks=ordered3(),p=tasks.filter(x=>x.type==='perf'),study=S.items.study.filter(x=>x.date===today()).reduce((a,b)=>a+(+b.minutes||0),0),exam=extras.exams.filter(x=>x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0],official=nextExam(),examDate=exam?.date&&official?.start?(exam.date<official.start?exam.date:official.start):exam?.date||official?.start,changes=(selectedChanges().items||[]).filter(x=>x.date>=today()&&x.date<=addDays(today(),7)),lc=w.raw?.fetchedAt;
 const remaining=cur?Math.max(0,end(cur)-n):0,partial=d?.lessons?.some(l=>l.status==='missing');
 const hero=cur?'<p class="eb">현재 수업 · '+cur.period+'교시</p><h2>'+esc(cur.subject)+'</h2><p>'+remaining+'분 남음</p><div class="bar"><i style="width:'+Math.max(0,Math.min(100,(n-cur.m)/Math.max(1,end(cur)-cur.m)*100))+'%"></i></div>': '<p class="eb">수업 상태</p><h2>'+esc(!w.ok||(!rows.length&&partial)?'시간표 미수신':next?(first&&n<first.m?'수업 시작 전':'쉬는 시간'):last&&n>=end(last)?'오늘 수업 종료':rows.length?'수업 시간 외':'등록된 수업 없음')+'</h2>';
-const cards37={hero:()=>'<div class="v3hero">'+hero+(next?'<p class="mu">다음 '+next.period+'교시 '+esc(next.subject)+' · '+esc(next.start)+(cur?'':' · '+Math.max(0,next.m-n)+'분 후')+'</p>':'')+(last&&n<end(last)&&!partial?'<p class="mu">마지막 수업 종료까지 약 '+(end(last)-n)+'분</p>':'')+'<p class="v3status">교시 길이 '+duration+'분 기준 · '+(lc?'마지막 수집 '+esc(kts(lc)):'수집 기록 없음')+'</p>'+go3('inbox','알림 센터'+(unread31().length?' · 새 '+unread31().length+'건':''))+' '+action('refresh','새로고침')+'</div>',overview:()=>'<div class="v3grid">'+tile3('todo',examDate?dday(examDate):'미등록','다가오는 시험','exams')+tile3('todo',p.length+'개','미완료 수행평가','tasks')+tile3('chg',w.ok?changes.length+'건':'미확인','향후 7일 변경 기록')+tile3('timer',study+'분','오늘 학습')+'</div>',schedule:()=>card('오늘 시간표',rows.length?rows.map(l=>'<div class="v3lesson '+(cur?.period===l.period?'now':'')+'"><small>'+l.period+'교시<br>'+esc(l.start||'--')+'</small><b>'+esc(l.subject)+'</b><small>'+ (cur?.period===l.period?'수업 중':isChg(l)?'변경':'')+'</small></div>').join('')+'<div class="v3links">'+go3('tt','주간 시간표')+'</div>':'<p class="mu">'+(w.ok&&!partial?'등록된 수업 없음':'시간표 미수신')+'</p>'),tasks:()=>card('할 일',tasks.slice(0,4).map(taskRow).join('')||'<p class="mu">남은 할 일 없음</p>'),prep:()=>nextPrep34(),exam:()=>(examDate?card('시험 일정','<b>'+esc(dday(examDate))+'</b> · '+esc(examDate)+examSummary34(examDate)+' '+'<button class="btn" data-go="todo" data-planner="exams">시험범위 관리</button>'):card('시험 일정','<p class="mu">예정된 시험 없음</p><button class="btn" data-go="todo" data-planner="exams">시험범위 관리</button>')),meal:()=>mealCard(),notice:()=>noticeV2(),events:()=>events37(),links:()=>links37()};
+const cards37={hero:()=>'<div class="v3hero">'+hero+(next?'<p class="mu">다음 '+next.period+'교시 '+esc(next.subject)+' · '+esc(next.start)+(cur?'':' · '+Math.max(0,next.m-n)+'분 후')+'</p>':'')+(last&&n<end(last)&&!partial?'<p class="mu">마지막 수업 종료까지 약 '+(end(last)-n)+'분</p>':'')+'<p class="v3status">교시 길이 '+duration+'분 기준 · '+(lc?'시간표 수집 '+esc(kts(lc)):'수집 기록 없음')+' · '+esc(healthLabel51(selectedSource51(),lc,w.ok,w.raw&&((selectedTT()?.weekHealth?.[w.ws]?.status||selectedTT()?.status)!=='ok')))+'</p>'+go3('inbox','알림 센터'+(unread31().length?' · 새 '+unread31().length+'건':''))+' '+action('refresh','새로고침')+'</div>',overview:()=>'<div class="v3grid">'+tile3('todo',examDate?dday(examDate):'미등록','다가오는 시험','exams')+tile3('todo',p.length+'개','미완료 수행평가','tasks')+tile3('chg',w.ok?changes.length+'건':'미확인','향후 7일 변경 기록')+tile3('timer',study+'분','오늘 학습')+'</div>',schedule:()=>card('오늘 시간표',rows.length?rows.map(l=>'<div class="v3lesson '+(cur?.period===l.period?'now':'')+'"><small>'+l.period+'교시<br>'+esc(l.start||'--')+'</small><b>'+esc(l.subject)+'</b><small>'+ (cur?.period===l.period?'수업 중':isChg(l)?'변경':'')+'</small></div>').join('')+'<div class="v3links">'+go3('tt','주간 시간표')+'</div>':'<p class="mu">'+(w.ok&&!partial?'등록된 수업 없음':'시간표 미수신')+'</p>'),tasks:()=>card('할 일',tasks.slice(0,4).map(taskRow).join('')||'<p class="mu">남은 할 일 없음</p>'),prep:()=>nextPrep34(),exam:()=>(examDate?card('시험 일정','<b>'+esc(dday(examDate))+'</b> · '+esc(examDate)+examSummary34(examDate)+' '+'<button class="btn" data-go="todo" data-planner="exams">시험범위 관리</button>'):card('시험 일정','<p class="mu">예정된 시험 없음</p><button class="btn" data-go="todo" data-planner="exams">시험범위 관리</button>')),meal:()=>mealCard(),notice:()=>noticeV2(),events:()=>events37(),links:()=>links37()};
 return v3Head('인하부고 알리미',pref.grade+'학년 '+pref.room+'반 · '+kdate(today()))+'<div class="v3links">'+go3('modules','홈 편집')+'</div>'+moduleOrder37().filter(moduleOn37).map(k=>'<div class="home-module37" data-home-module37="'+k+'">'+cards37[k]()+'</div>').join('')+(!moduleOrder37().some(moduleOn37)?card('홈 화면','<p class="mu">표시할 카드를 선택하세요.</p>'+go3('modules','홈 편집')):'')})}
 
 const screenNames39={home:'인하부고',tt:'학교생활',timer:'학습',todo:'플래너',more:'더보기',cal:'학사일정',chg:'변경 기록',memo:'메모',settings:'설정',search:'검색',inbox:'알림',connect:'연결 및 공유',modules:'홈 화면 편집'};
@@ -809,7 +874,7 @@ matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').addEventLis
 const menuIcons39={cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',chg:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',memo:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',inbox:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',connect:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m9 11 6-4m-6 6 6 4"/>',modules:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>'};
 function menuRow39(tab,title,sub){return '<button class="v3tile menu-row39" data-go="'+tab+'"><span class="menu-icon39"><svg viewBox="0 0 24 24">'+menuIcons39[tab]+'</svg></span><span class="menu-text39"><strong>'+esc(title)+'</strong><small>'+esc(sub)+'</small></span><svg class="menu-chevron39" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>'}
 
-function more3(){safe('t-more',()=>v3Head('더보기','')+'<div class="v3grid">'+[['cal','학사일정','달력·개인 일정'],['chg','변경 기록','시간표 변경'],['memo','메모','직접 기록'],['inbox','알림','마감·변경'],['connect','연결 및 공유','친구에게 일정 전달 · 앱 바로가기'],['modules','확장 기능 센터','홈 화면 구성'],['settings','설정','백업·화면·학급'],['search','검색','기록 찾기']].map(x=>menuRow39(...x)).join('')+'</div>'+card('데이터 상태','<p>앱 버전 '+esc(APP_VERSION)+'</p><p>전체 학급 자료: '+esc(allClasses?Object.keys(allClasses.classes||{}).length+'개 학급':classError||'아직 미수신')+'</p><p class="mu">시간표와 나이스는 서로 별도로 수집됩니다. '+esc(selectedTT()?.status||'미수신')+'</p>'+go3('settings','설정 및 백업')))}
+function more3(){safe('t-more',()=>v3Head('더보기','')+'<div class="v3grid">'+[['cal','학사일정','달력·개인 일정'],['chg','변경 기록','시간표 변경'],['memo','메모','직접 기록'],['inbox','알림','마감·변경'],['connect','연결 및 공유','친구에게 일정 전달 · 앱 바로가기'],['modules','확장 기능 센터','홈 화면 구성'],['settings','설정','백업·화면·학급'],['search','검색','기록 찾기']].map(x=>menuRow39(...x)).join('')+'</div>'+dataHealth51()+go3('settings','설정 및 백업'))}
 function inbox3(){safe('t-inbox',()=>v3Head('알림 센터','시간표 변동 · 마감')+changeInbox31()+card('다가오는 마감',ordered3().filter(x=>isYmd(x.due)&&dayDiff(x.due)<=7).map(taskRow).join('')||'<p class="mu">마감 임박 항목 없음</p>')+noticeV2())}
 let query3='';
 function searchResults3(){const q=query3.trim().toLowerCase();if(!q)return '<p class="mu">과목, 제목, 내용 또는 날짜를 검색하세요.</p>';const groups=[['tasks','todo','할 일'],['events','cal','일정'],['notes','memo','메모'],['study','timer','공부']];const matches=[];for(const [key,tab,label]of groups)for(const x of S.items[key])if([x.title,x.subject,x.body,x.memo,x.date,x.due].some(v=>String(v||'').toLowerCase().includes(q)))matches.push({tab,planner:tab==='todo'?'tasks':'',label,title:x.title||x.subject||'공부 기록',sub:x.date||x.due||''});for(const x of extras.exams)if([x.subject,x.scope,x.date].some(v=>String(v||'').toLowerCase().includes(q)))matches.push({tab:'todo',planner:'exams',label:'시험',title:x.subject,sub:x.scope});for(const x of extras.supplies)if(String(x.title||'').toLowerCase().includes(q))matches.push({tab:'todo',planner:'supplies',label:'준비물',title:x.title,sub:x.date});return matches.slice(0,100).map(x=>'<button class="btn v3result" data-go="'+x.tab+'"'+(x.planner?' data-planner="'+x.planner+'"':'')+'><b>'+esc(x.title)+'</b> · '+esc(x.label)+'<br><small>'+esc(x.sub)+'</small></button>').join('')||'<p class="mu">검색 결과 없음</p>'}
@@ -818,7 +883,7 @@ document.addEventListener('input',e=>{if(e.target.id==='v3-query'){query3=e.targ
 function examProgress3(){return card('시험 준비 진척도',extras.exams.length?extras.exams.map(x=>{const tasks=String(x.scope||'').split(/\n|;/).map(v=>v.trim()).filter(Boolean);const checked=Array.isArray(x.checked)?x.checked:[];return '<div class="it"><div class="tx"><b>'+esc(x.subject)+' · '+esc(dday(x.date))+'</b><p>'+checked.filter(i=>i<tasks.length).length+' / '+tasks.length+' 완료</p>'+tasks.map((t,i)=>'<label class="l"><input type="checkbox" data-v3-exam="'+esc(x.id)+'" data-v3-step="'+i+'" '+(checked.includes(i)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</div></div>'}).join(''):'<p class="mu">시험범위를 줄바꿈으로 나눠 등록하면 준비 진척도를 확인할 수 있어요.</p>')}
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset.v3Exam)return;const x=extras.exams.find(x=>x.id===el.dataset.v3Exam);if(!x)return;const steps=new Set(x.checked||[]),i=+el.dataset.v3Step;if(el.checked)steps.add(i);else steps.delete(i);x.checked=[...steps];lsSet('v2.extras',extras);render()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v3-planner]');if(!b)return;captureDraft3();S.planner3=b.dataset.v3Planner;render()});
-function enhance3(){const el=$('t-'+S.tab);if(!el)return;if(S.tab==='tt'){el.insertAdjacentHTML('afterbegin',v3Head('학교생활','시간표·급식·일정')+'<div class="v3links">'+go3('cal','학사일정')+go3('chg','변경')+go3('inbox','공지·알림')+'</div>');if(pref.dual)el.insertAdjacentHTML('beforeend',gridCard(S.ws===weekStartOf(2)?weekStartOf(1):weekStartOf(2)));el.insertAdjacentHTML('beforeend',mealCard()+noticeV2())}
+function enhance3(){const el=$('t-'+S.tab);if(!el)return;if(S.tab==='tt'){el.insertAdjacentHTML('afterbegin',v3Head('학교생활','시간표·급식·일정')+schoolQuick51()+'<div class="v3links">'+go3('cal','학사일정')+go3('chg','변경')+go3('inbox','공지·알림')+'</div>');if(pref.dual)el.insertAdjacentHTML('beforeend',gridCard(S.ws===weekStartOf(2)?weekStartOf(1):weekStartOf(2),{compare:true}));el.insertAdjacentHTML('beforeend',mealCard()+noticeV2())}
 if(S.tab==='todo'){
 const tab=S.planner3||'tasks';const seg='<div class="seg v3planner">'+[['tasks','할 일'],['exams','시험'],['supplies','준비물']].map(([k,l])=>'<button data-v3-planner="'+k+'" class="'+(tab===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
 if(tab==='tasks'){el.insertAdjacentHTML('afterbegin',v3Head('플래너','마감·중요도 순')+seg+card('우선순위',ordered3().slice(0,5).map(taskRow).join('')||'<p class="mu">미완료 항목 없음</p>'));el.insertAdjacentHTML('beforeend',perfSteps34()+perfV2())}
