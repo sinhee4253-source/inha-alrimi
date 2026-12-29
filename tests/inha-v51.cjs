@@ -36,7 +36,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
  assert(await page.locator('.cg').count()===2);
  const primary=page.locator('.cg').first(),secondary=page.locator('.cg').last();
  assert(await secondary.locator('[data-wk]').first().isDisabled());
- await primary.getByRole('button',{name:'다음 주',exact:true}).click();
+ await primary.locator('[data-wk="1"]').click();
  assert((await primary.locator('.cg-t').innerText()).includes('다음 주'));
  assert((await secondary.locator('.cg-t').innerText()).includes('이번 주'));
  await page.locator('.quick51 [data-v2="refresh"]').click();
