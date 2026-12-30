@@ -510,5 +510,69 @@
   },
   "detectedAt": "2026-12-29T06:47:56.287Z",
   "weekStart": "2026-12-28"
+ },
+ {
+  "key": "[\"diff\",\"2027-01-04\",4,\"학교자율 · 학교자율\",\"(수업 없음)\"]",
+  "kind": "diff",
+  "date": "2027-01-04",
+  "period": 4,
+  "before": {
+   "subject": "학교자율",
+   "teacher": "학교자율"
+  },
+  "after": {
+   "subject": null,
+   "teacher": null
+  },
+  "detectedAt": "2026-12-30T02:33:24.979Z",
+  "weekStart": "2027-01-04"
+ },
+ {
+  "key": "[\"diff\",\"2027-01-04\",5,\"통사2A · 김승환\",\"(수업 없음)\"]",
+  "kind": "diff",
+  "date": "2027-01-04",
+  "period": 5,
+  "before": {
+   "subject": "통사2A",
+   "teacher": "김승환"
+  },
+  "after": {
+   "subject": null,
+   "teacher": null
+  },
+  "detectedAt": "2026-12-30T02:33:24.979Z",
+  "weekStart": "2027-01-04"
+ },
+ {
+  "key": "[\"diff\",\"2027-01-04\",6,\"국어2A · 김지환\",\"(수업 없음)\"]",
+  "kind": "diff",
+  "date": "2027-01-04",
+  "period": 6,
+  "before": {
+   "subject": "국어2A",
+   "teacher": "김지환"
+  },
+  "after": {
+   "subject": null,
+   "teacher": null
+  },
+  "detectedAt": "2026-12-30T02:33:24.979Z",
+  "weekStart": "2027-01-04"
+ },
+ {
+  "key": "[\"diff\",\"2027-01-04\",7,\"국사2 · 신인선\",\"(수업 없음)\"]",
+  "kind": "diff",
+  "date": "2027-01-04",
+  "period": 7,
+  "before": {
+   "subject": "국사2",
+   "teacher": "신인선"
+  },
+  "after": {
+   "subject": null,
+   "teacher": null
+  },
+  "detectedAt": "2026-12-30T02:33:24.979Z",
+  "weekStart": "2027-01-04"
  }
 ]

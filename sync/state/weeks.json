@@ -757,7 +757,7 @@
    "classNum": 7
   },
   "source": "컴시간 알리미 (학생용 공개 시간표)",
-  "sourceUpdatedAt": "2026-12-30 08:40:52",
+  "sourceUpdatedAt": "2026-12-30 10:53:12",
   "periods": [
    {
     "period": 1,
@@ -1150,7 +1150,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-30T01:44:06.252Z",
+  "fetchedAt": "2026-12-30T02:33:23.128Z",
   "stale": false,
   "fixture": false
  },
@@ -1167,7 +1167,7 @@
    "classNum": 7
   },
   "source": "컴시간 알리미 (학생용 공개 시간표)",
-  "sourceUpdatedAt": "2026-12-30 08:40:52",
+  "sourceUpdatedAt": "2026-12-30 10:53:12",
   "periods": [
    {
     "period": 1,
@@ -1202,7 +1202,7 @@
    {
     "date": "2027-01-04",
     "weekday": "월",
-    "lessonCount": 7,
+    "lessonCount": 3,
     "lessons": [
      {
       "period": 1,
@@ -1230,33 +1230,33 @@
      },
      {
       "period": 4,
-      "status": "lesson",
-      "subject": "학교자율",
-      "teacher": "학교자율",
+      "status": "none",
+      "subject": null,
+      "teacher": null,
       "changed": false,
       "original": null
      },
      {
       "period": 5,
-      "status": "lesson",
-      "subject": "통사2A",
-      "teacher": "김승환",
+      "status": "none",
+      "subject": null,
+      "teacher": null,
       "changed": false,
       "original": null
      },
      {
       "period": 6,
-      "status": "lesson",
-      "subject": "국어2A",
-      "teacher": "김지환",
+      "status": "none",
+      "subject": null,
+      "teacher": null,
       "changed": false,
       "original": null
      },
      {
       "period": 7,
-      "status": "lesson",
-      "subject": "국사2",
-      "teacher": "신인선",
+      "status": "none",
+      "subject": null,
+      "teacher": null,
       "changed": false,
       "original": null
      }
@@ -1515,7 +1515,7 @@
     ]
    }
   ],
-  "fetchedAt": "2026-12-30T01:44:07.493Z",
+  "fetchedAt": "2026-12-30T02:33:24.977Z",
   "stale": false,
   "fixture": false
  }
