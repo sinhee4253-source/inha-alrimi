@@ -1,9 +1,9 @@
 {
   "status": "ok",
   "source": "https://inpei.ice.go.kr/iwee/na/ntt/selectNttList.do?bbsId=1666&mi=10033",
-  "checkedAt": "2026-12-30T13:03:29.850Z",
-  "lastAttemptAt": "2026-12-30T18:58:31.002Z",
-  "lastAttemptStatus": "error",
+  "checkedAt": "2026-12-31T01:05:44.121Z",
+  "lastAttemptAt": "2026-12-31T01:05:44.121Z",
+  "lastAttemptStatus": "ok",
   "items": [
     {
       "id": "incheon:3383815",
